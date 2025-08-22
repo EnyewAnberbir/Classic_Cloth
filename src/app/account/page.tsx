@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { money } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "./actions";
+
+export const metadata: Metadata = { title: "Account" };
+
+export default function AccountPage() {
+  return (
+    <div className="mx-auto max-w-[1680px] px-5 pt-32 md:px-10 md:pt-44">
+      <Suspense fallback={<div className="h-64 animate-pulse bg-mist" />}>
+        <AccountContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AccountContent() {
+  const supabase = await createClient();
+  if (!supabase) {
+    return (
+      <div className="grid gap-10 border-t border-ink pt-8 md:grid-cols-2">
+        <h1 className="font-serif text-[clamp(3rem,6vw,5.5rem)] leading-[0.9] tracking-[-0.02em]">Your account is almost ready.</h1>
+        <div className="md:pt-4">
+          <p className="max-w-md text-[15px] leading-relaxed text-muted">
+            Add your Supabase URL and anon key to <code className="text-ink">.env.local</code> to switch on sign in, order history and saved bags.
+          </p>
+          <Link href="/account/login" className="btn btn-outline mt-8">
+            Preview the sign-in page
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/account/login");
+
+  const [{ data: orders }, { data: profile }] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("id, number, status, total_cents, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+  ]);
+  const isAdmin = profile?.role === "admin";
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-10">
+        <div>
+          <p className="eyebrow text-muted">Signed in as {user.email}</p>
+          <h1 className="mt-4 font-serif text-[clamp(3.5rem,8vw,7rem)] leading-[0.85] tracking-[-0.02em]">
+            Welcome, {(user.user_metadata.full_name as string | undefined)?.split(" ")[0] ?? "back"}.
+          </h1>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {isAdmin && (
+            <Link href="/admin" className="btn btn-solid">
+              Admin dashboard
+            </Link>
+          )}
+          <form action={signOut}>
+            <button className="btn btn-outline">Sign out</button>
+          </form>
+        </div>
+      </div>
+
+      <h2 className="eyebrow mt-16">Orders</h2>
+      <ul className="mt-6 border-t border-line">
+        {(orders ?? []).length === 0 && <li className="border-b border-line py-8 text-muted">No orders yet.</li>}
+        {(orders ?? []).map((o) => (
+          <li key={o.id} className="grid grid-cols-2 items-center gap-4 border-b border-line py-6 md:grid-cols-4">
+            <span className="font-serif text-2xl">№ {o.number}</span>
+            <span className="eyebrow">{o.status}</span>
+            <span className="text-[13px] text-muted">{new Date(o.created_at).toLocaleDateString()}</span>
+            <span className="text-right tabular-nums">{money(o.total_cents)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
