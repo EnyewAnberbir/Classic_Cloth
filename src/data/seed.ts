@@ -51,7 +51,7 @@ const atelier: SeedProduct[] = [
     category: "men",
     description:
       "A dense cable knit with a ribbed stand collar and a polished metal zip, cut to sit cleanly over a shirt and tie.",
-    priceCents: 28500,
+    priceCents: 136500,
     compareAtCents: null,
     silhouette: "knit",
     pairSilhouette: null,
@@ -74,7 +74,7 @@ const atelier: SeedProduct[] = [
     category: "men",
     description:
       "A crisp two-ply poplin with a softly structured spread collar and single-button barrel cuffs.",
-    priceCents: 16500,
+    priceCents: 77500,
     compareAtCents: null,
     silhouette: "shirt",
     pairSilhouette: null,
@@ -97,7 +97,7 @@ const atelier: SeedProduct[] = [
     category: "men",
     description:
       "A single-pleat trouser in fine worsted wool, with a pressed crease and a gentle taper to the hem.",
-    priceCents: 24500,
+    priceCents: 116000,
     compareAtCents: null,
     silhouette: "pants",
     pairSilhouette: null,
@@ -119,7 +119,7 @@ const atelier: SeedProduct[] = [
     name: "Dotted Silk Tie",
     category: "men",
     description: "A seven-fold silk tie woven with a quiet dot, finished with hand-rolled edges.",
-    priceCents: 9500,
+    priceCents: 45000,
     compareAtCents: null,
     silhouette: "tie",
     pairSilhouette: null,
@@ -142,7 +142,7 @@ const atelier: SeedProduct[] = [
     category: "men",
     description:
       "A slim 38 mm dress watch in gold-tone steel with a sunray dial and a sapphire crystal.",
-    priceCents: 89000,
+    priceCents: 423000,
     compareAtCents: null,
     silhouette: "watch",
     pairSilhouette: null,
