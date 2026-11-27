@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { money, usdOf } from "@/lib/format";
+import { OUTFIT_PRICE_ETB, USD_RATE } from "@/lib/pricing";
 import type { ColorOption } from "@/lib/types";
 import { DangerButton, ImageInput, Status, toList, useAction } from "../_components/client";
 import { Field, Section } from "../_components/ui";
@@ -25,6 +27,14 @@ const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const toCents = (s: string) => (s.trim() === "" ? null : Math.round(Number(s.replace(/[^0-9.]/g, "")) * 100));
 const fromCents = (c: number | null | undefined) => (c == null ? "" : (c / 100).toFixed(2).replace(/\.00$/, ""));
+
+/** The USD equivalent of a price being typed, at the fixed rate. */
+const priceHint = (s: string) => {
+  const c = toCents(s);
+  return c == null || Number.isNaN(c)
+    ? `In birr. Shown with its USD equivalent at 1 USD = ${USD_RATE} ETB.`
+    : `${usdOf(c)} at 1 USD = ${USD_RATE} ETB. A complete look is ${money(OUTFIT_PRICE_ETB.men * 100)} (couples ${money(OUTFIT_PRICE_ETB.couple * 100)}).`;
+};
 
 export function ProductForm({
   initial,
@@ -115,10 +125,10 @@ export function ProductForm({
 
         <Section title="Pricing">
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Price (USD)">
-              <input className="a-input" required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="245" />
+            <Field label="Price (ETB)" hint={priceHint(price)}>
+              <input className="a-input" required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="2450" />
             </Field>
-            <Field label="Compare-at price (USD)" hint="Shown struck through when higher than the price. Leave empty for none.">
+            <Field label="Compare-at price (ETB)" hint="Shown struck through when higher than the price. Leave empty for none.">
               <input className="a-input" inputMode="decimal" value={compare} onChange={(e) => setCompare(e.target.value)} />
             </Field>
           </div>

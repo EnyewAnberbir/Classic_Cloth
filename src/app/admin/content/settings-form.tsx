@@ -10,7 +10,7 @@ type Group = (typeof SETTINGS_FORM)[number];
 
 export function SettingsForm({ group, value }: { group: Group; value: Record<string, string | number> }) {
   const { pending, status, run } = useAction();
-  // Money is edited in dollars and stored in cents.
+  // Money is edited in birr and stored in santim (ETB × 100).
   const [v, setV] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       group.fields.map((f) => [f.name, f.type === "money" ? String(Number(value[f.name] ?? 0) / 100) : String(value[f.name] ?? "")]),
