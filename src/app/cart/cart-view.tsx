@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { money } from "@/lib/format";
+import { lineUsdCents } from "@/lib/pricing";
+import { Price } from "@/components/product/price";
 import { cart, useCart } from "@/components/cart/cart-store";
 import { useShipping } from "@/components/settings/settings-provider";
 import { LineVisual, Qty } from "@/components/cart/cart-drawer";
@@ -11,9 +12,10 @@ import { SplitText } from "@/components/motion/split-text";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function CartView() {
-  const { lines, subtotal, count } = useCart();
-  const { costFor, note } = useShipping();
+  const { lines, subtotal, subtotalUsd, count } = useCart();
+  const { costFor, usdFor, note } = useShipping();
   const shipping = costFor(subtotal);
+  const shippingUsd = usdFor(subtotal);
 
   return (
     <>
@@ -58,7 +60,9 @@ export function CartView() {
                         {l.color.name} · {l.size}
                       </p>
                     </div>
-                    <p className="text-[15px] tabular-nums">{money(l.priceCents * l.quantity)}</p>
+                    <p className="text-right text-[15px]">
+                      <Price stacked santim={l.priceCents * l.quantity} usdAmount={lineUsdCents(l.priceCents, l.quantity)} />
+                    </p>
                   </div>
                   <div className="mt-auto flex items-center justify-between">
                     <Qty value={l.quantity} onChange={(q) => cart.setQuantity(l.key, q)} />
@@ -77,15 +81,19 @@ export function CartView() {
           <dl className="mt-6 space-y-3 text-[14px]">
             <div className="flex justify-between">
               <dt className="text-muted">Subtotal</dt>
-              <dd className="tabular-nums">{money(subtotal)}</dd>
+              <dd>
+                <Price santim={subtotal} usdAmount={subtotalUsd} />
+              </dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Shipping</dt>
-              <dd>{shipping ? money(shipping) : "Complimentary"}</dd>
+              <dd>{shipping ? <Price santim={shipping} usdAmount={shippingUsd} /> : "Complimentary"}</dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-4">
               <dt className="eyebrow">Total</dt>
-              <dd className="font-serif text-3xl tabular-nums">{money(subtotal + shipping)}</dd>
+              <dd>
+                <Price stacked santim={subtotal + shipping} usdAmount={subtotalUsd + shippingUsd} className="font-serif text-3xl" usdClassName="font-sans text-[13px] tracking-normal" />
+              </dd>
             </div>
           </dl>
           <Link href={lines.length ? "/checkout" : "/collections"} className="btn btn-solid mt-8 w-full">

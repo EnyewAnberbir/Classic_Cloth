@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { money } from "@/lib/format";
+import { money, usd } from "@/lib/format";
+import { USD_RATE } from "@/lib/pricing";
 import { useSettings } from "@/components/settings/settings-provider";
 
 /*
@@ -136,10 +137,14 @@ export function PaymentStep({
   value,
   onChange,
   total,
+  totalUsd,
 }: {
   value: PaymentState;
   onChange: (p: PaymentState) => void;
+  /** The order total in santim (ETB). Telebirr and CBE are paid in birr. */
   total: number;
+  /** The same total in USD cents, at the fixed rate. Cards are charged in dollars. */
+  totalUsd: number;
 }) {
   const set = (patch: Partial<PaymentState>) => onChange({ ...value, ...patch });
   const setCard = (patch: Partial<PaymentState["card"]>) => onChange({ ...value, card: { ...value.card, ...patch } });
@@ -181,7 +186,7 @@ export function PaymentStep({
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.45, ease: EASE }}
         >
-          {value.method === "card" && <CardPanel card={value.card} setCard={setCard} />}
+          {value.method === "card" && <CardPanel card={value.card} setCard={setCard} total={total} totalUsd={totalUsd} />}
           {value.method === "telebirr" && (
             <WalletPanel
               title="Pay with Telebirr"
@@ -287,7 +292,17 @@ function MethodTile({
   );
 }
 
-function CardPanel({ card, setCard }: { card: PaymentState["card"]; setCard: (p: Partial<PaymentState["card"]>) => void }) {
+function CardPanel({
+  card,
+  setCard,
+  total,
+  totalUsd,
+}: {
+  card: PaymentState["card"];
+  setCard: (p: Partial<PaymentState["card"]>) => void;
+  total: number;
+  totalUsd: number;
+}) {
   const brand = cardBrand(card.number);
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_260px] md:items-start">
@@ -335,6 +350,15 @@ function CardPanel({ card, setCard }: { card: PaymentState["card"]; setCard: (p:
             />
             <span>Security code</span>
           </label>
+        </div>
+        <div className="flex items-baseline justify-between gap-4 border-y border-line py-3 text-[13px]">
+          <span className="text-muted">Charged in US dollars</span>
+          <span className="tabular-nums">
+            <span className="font-medium">{usd(totalUsd)}</span>
+            <span className="ml-2 text-[12px] text-muted">
+              {money(total)} at 1 USD = {USD_RATE} ETB
+            </span>
+          </span>
         </div>
         <p className="flex items-center gap-2 text-[12px] text-muted">
           Secured by <span className="font-semibold tracking-tight text-ink">stripe</span>. Card details are encrypted and never stored by us.

@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 const codes = [
   { n: "01", title: "Small runs", body: "Every piece is made in limited numbers and restocked only when it earns its place." },
   { n: "02", title: "Natural fibres", body: "Merino, cashmere, worsted wool, cotton poplin and mulberry silk. Nothing that pills by spring." },
-  { n: "03", title: "Complimentary returns", body: "Thirty days to decide, at home, in your own light. Shipping is on us over $150." },
+  { n: "03", title: "Complimentary returns", body: "Thirty days to decide, at home, in your own light. Shipping is on us over ETB 28,500." },
   { n: "04", title: "Private styling", body: "Book an appointment and we will assemble a look around one piece you already love." },
 ];
 

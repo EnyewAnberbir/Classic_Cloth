@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { money } from "@/lib/format";
+import { Price } from "./price";
 import type { Product } from "@/lib/types";
 import { cart } from "@/components/cart/cart-store";
 import { ProductVisual, photoFor } from "./product-visual";
@@ -130,7 +131,9 @@ export function ProductCard({
           </div>
         </div>
         <div className="shrink-0 text-right text-[14px] tabular-nums">
-          <p>{money(product.priceCents)}</p>
+          <p>
+            <Price stacked santim={product.priceCents} />
+          </p>
           {onSale && <p className="text-[12px] text-muted line-through">{money(product.compareAtCents!)}</p>}
         </div>
       </div>

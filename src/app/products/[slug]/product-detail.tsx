@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { money } from "@/lib/format";
+import { dualMoney, money } from "@/lib/format";
+import { lineUsdCents } from "@/lib/pricing";
+import { Price } from "@/components/product/price";
 import type { Product } from "@/lib/types";
 import { cart } from "@/components/cart/cart-store";
 import { useSettings } from "@/components/settings/settings-provider";
@@ -123,7 +125,9 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
           <h1 className="mt-3 font-serif text-[clamp(2.8rem,5vw,4.8rem)] leading-[0.92] tracking-[-0.02em]">{product.name}</h1>
           <div className="mt-5 flex items-baseline gap-3 text-lg tabular-nums">
-            <p>{money(product.priceCents)}</p>
+            <p>
+              <Price santim={product.priceCents} usdClassName="text-[14px]" />
+            </p>
             {onSale && <p className="text-muted line-through">{money(product.compareAtCents!)}</p>}
             {product.pairSilhouette && <p className="text-[13px] text-muted">for the pair</p>}
           </div>
@@ -191,7 +195,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 exit={{ y: -14, opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                {state === "added" ? "Added to bag" : `Add to bag · ${money(product.priceCents * qty)}`}
+                {state === "added" ? "Added to bag" : `Add to bag · ${dualMoney(product.priceCents * qty, lineUsdCents(product.priceCents, qty))}`}
               </motion.span>
             </AnimatePresence>
           </button>

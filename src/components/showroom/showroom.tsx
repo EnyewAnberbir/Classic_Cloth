@@ -16,9 +16,9 @@ import {
   type Transition,
 } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { COLLECTIONS, lookTotal, tintFor, type Room, type ShowroomLook, type ShowroomPiece } from "@/data/looks";
+import { COLLECTIONS, lookTotal, lookTotalUsd, tintFor, type Room, type ShowroomLook, type ShowroomPiece } from "@/data/looks";
 import type { CategorySlug, ColorOption, Silhouette } from "@/lib/types";
-import { money } from "@/lib/format";
+import { Price } from "@/components/product/price";
 import { cart } from "@/components/cart/cart-store";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 
@@ -30,7 +30,9 @@ const REST_MS = 3200;
 
 const rad = (d: number) => (d * Math.PI) / 180;
 /** An angle folded into [-180, 180). */
-const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+/** Rounds to a fixed number of decimals; `+ 0` turns -0 into 0. */
+const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places + 0;
+const wrap = (d: number) =>((((d + 180) % 360) + 360) % 360) - 180;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /*
@@ -536,12 +538,14 @@ function RingLook({
   // Position on the ring: 0° is the front, centre stage.
   const rel = useTransform(theta, (t) => wrap(index * step - t));
   const depth = useTransform(rel, (r) => (Math.cos(rad(r)) + 1) / 2);
-  const x = useTransform([rel, radius], ([r, R]: number[]) => Math.sin(rad(r)) * R);
-  const scale = useTransform(depth, (d) => 0.4 + 0.6 * Math.pow(d, 1.6));
-  const opacity = useTransform(depth, (d) => 0.06 + 0.94 * Math.pow(d, 2.4));
-  const y = useTransform(depth, (d) => `${(1 - d) * -9}%`);
+  // Values are rounded so the server-rendered styles match the browser's exactly
+  // (the server writes fewer decimals, which otherwise breaks hydration).
+  const x = useTransform([rel, radius], ([r, R]: number[]) => round(Math.sin(rad(r)) * R, 2));
+  const scale = useTransform(depth, (d) => round(0.4 + 0.6 * Math.pow(d, 1.6), 4));
+  const opacity = useTransform(depth, (d) => round(0.06 + 0.94 * Math.pow(d, 2.4), 4));
+  const y = useTransform(depth, (d) => `${round((1 - d) * -9, 3)}%`);
   const zIndex = useTransform(depth, (d) => Math.round(d * 100));
-  const shadow = useTransform(depth, (d) => d * d);
+  const shadow = useTransform(depth, (d) => round(d * d, 4));
 
   return (
     <motion.div
@@ -970,7 +974,7 @@ function PieceGrid({
       </motion.p>
       <motion.div className="mt-10 flex items-baseline justify-between border-b border-ink pb-3" {...rise(0.66)}>
         <span className="eyebrow">{look.pieces.length} pieces</span>
-        <span className="font-serif text-2xl">{money(lookTotal(look))}</span>
+        <Price santim={lookTotal(look)} usdAmount={lookTotalUsd(look)} className="font-serif text-2xl" usdClassName="font-sans text-[13px] tracking-normal" />
       </motion.div>
 
       <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6" onPointerLeave={() => onHover(null)}>
@@ -1022,7 +1026,7 @@ function PieceGrid({
                     <span className="eyebrow block text-muted">{piece.kind}</span>
                     <span className="link mt-1.5 block text-[15px]">{piece.name}</span>
                   </span>
-                  <span className="text-[14px] tabular-nums">{money(piece.priceCents)}</span>
+                  <Price stacked santim={piece.priceCents} className="text-[14px]" />
                 </span>
               </button>
               <Swatches piece={piece} color={chosen[piece.id]} onColor={(c) => onColor(piece.id, c)} />
@@ -1184,7 +1188,9 @@ function PieceInspector({
         <div>
           <p className="eyebrow text-muted">{piece.kind}</p>
           <h3 className="mt-3 font-serif text-4xl leading-[0.95] tracking-[-0.01em] md:text-5xl">{piece.name}</h3>
-          <p className="mt-4 text-lg tabular-nums">{money(piece.priceCents)}</p>
+          <p className="mt-4 text-lg">
+            <Price santim={piece.priceCents} usdClassName="text-[14px]" />
+          </p>
           {product && <p className="mt-5 text-[14px] leading-relaxed text-muted">{product.description}</p>}
 
           {product && product.colors.length > 1 && (

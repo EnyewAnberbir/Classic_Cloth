@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
-import { money } from "@/lib/format";
+import { dualMoney } from "@/lib/format";
+import { lineUsdCents } from "@/lib/pricing";
+import { Price } from "@/components/product/price";
 import type { CartLine } from "@/lib/types";
 import { ProductVisual } from "@/components/product/product-visual";
 import { useShipping } from "@/components/settings/settings-provider";
@@ -12,7 +14,7 @@ import { cart, useCart } from "./cart-store";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function CartDrawer() {
-  const { lines, open, subtotal, count } = useCart();
+  const { lines, open, subtotal, subtotalUsd, count } = useCart();
   const { freeOver } = useShipping();
   const toFree = Math.max(0, freeOver - subtotal);
   const progress = freeOver > 0 ? Math.min(1, subtotal / freeOver) : 1;
@@ -58,7 +60,7 @@ export function CartDrawer() {
               <p className="text-[13px] text-muted">
                 {toFree > 0 ? (
                   <>
-                    <span className="text-ink">{money(toFree)}</span> from complimentary shipping
+                    <span className="text-ink">{dualMoney(toFree)}</span> from complimentary shipping
                   </>
                 ) : (
                   "Complimentary shipping on this order"
@@ -106,7 +108,9 @@ export function CartDrawer() {
                         <Link href={`/products/${line.slug}`} onClick={() => cart.close()} className="link text-[14px] leading-snug">
                           {line.name}
                         </Link>
-                        <p className="text-[14px] tabular-nums">{money(line.priceCents * line.quantity)}</p>
+                        <p className="text-right text-[14px]">
+                          <Price stacked santim={line.priceCents * line.quantity} usdAmount={lineUsdCents(line.priceCents, line.quantity)} />
+                        </p>
                       </div>
                       <p className="mt-1 text-[12px] text-muted">
                         {line.color.name} · {line.size}
@@ -127,7 +131,7 @@ export function CartDrawer() {
               <div className="border-t border-line px-6 py-6 md:px-8">
                 <div className="mb-5 flex items-baseline justify-between">
                   <span className="eyebrow">Subtotal</span>
-                  <span className="font-serif text-2xl tabular-nums">{money(subtotal)}</span>
+                  <Price stacked santim={subtotal} usdAmount={subtotalUsd} className="font-serif text-2xl" usdClassName="font-sans text-[13px] tracking-normal" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Link href="/cart" onClick={() => cart.close()} className="btn btn-outline px-4">

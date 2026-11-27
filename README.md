@@ -57,6 +57,16 @@ Row level security is on for every table: the catalog is public, and people can 
 
 After editing `src/data/looks.ts`, regenerate the looks SQL with `npm run looks:sql`.
 
+## Pricing (ETB, with USD)
+
+Prices are set in Ethiopian birr and stored in santim (ETB × 100) in every `*_cents` column. USD is shown beside them at a fixed rate of **1 USD = 190 ETB** (`src/lib/pricing.ts`, no live rates). Each USD unit price is rounded to the cent, and totals add up the lines as shown.
+
+A complete look costs **ETB 10,000 ($52.63)** for men and women, and **ETB 15,000 ($78.95)** for couples. Each piece's share follows its relative value.
+
+- `npm run prices` prints every look's pieces and checks that each look adds up exactly, in ETB and in USD.
+- `npm run prices -- --write` writes the prices into `src/data/looks.ts` and `src/data/seed.ts`, and regenerates `supabase/migrations/20261210120000_etb_pricing.sql`. Then run `npm run seed:sql`.
+- Apply `20261210120000_etb_pricing.sql` in the SQL editor to switch a live database over. It sets the prices and converts the remaining USD amounts (shipping rates, other products, existing orders) once. Cards are charged in USD, while Telebirr and CBE are charged in ETB. Each order records the amount due in both currencies.
+
 ## Animation inventory
 
 Preloader counter and curtain · page-transition colour wipe · Lenis smooth scroll · scroll progress bar · custom blend-mode cursor with labels · kinetic split-letter headings · mouse-parallax floating garments · rotating text badge · velocity-reactive marquee · pinned horizontal collections scroller · 3D tilt cards with glare · colour-swap and quick-add on cards · filter grid with layout animations · word-by-word scroll-lit manifesto · couple garments that merge on scroll · counting stats · drag-to-spin product view · shared-layout size and colour pickers · morphing add-to-bag button · spring cart drawer with free-shipping meter · multi-step animated checkout · confetti order confirmation · hide-on-scroll header and circular-reveal mobile menu.

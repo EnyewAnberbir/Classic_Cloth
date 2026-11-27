@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { lineUsdCents } from "@/lib/pricing";
 import type { CartLine } from "@/lib/types";
 
 /**
@@ -9,7 +10,8 @@ import type { CartLine } from "@/lib/types";
  */
 type State = { lines: CartLine[]; open: boolean; bump: number };
 
-const KEY = "enex-cart-v1";
+// v2: prices are in santim (ETB). Bags saved under v1 held US cents and are dropped.
+const KEY = "enex-cart-v2";
 const EMPTY: State = { lines: [], open: false, bump: 0 };
 let state: State = EMPTY;
 let hydrated = false;
@@ -85,7 +87,9 @@ export function useCart() {
   );
   const count = s.lines.reduce((n, l) => n + l.quantity, 0);
   const subtotal = s.lines.reduce((n, l) => n + l.quantity * l.priceCents, 0);
-  return { ...s, count, subtotal };
+  // USD as each line shows it, so the total is the sum of the lines.
+  const subtotalUsd = s.lines.reduce((n, l) => n + lineUsdCents(l.priceCents, l.quantity), 0);
+  return { ...s, count, subtotal, subtotalUsd };
 }
 
 // Shipping rates are set in the admin dashboard (Content → Shipping); see useShipping().
