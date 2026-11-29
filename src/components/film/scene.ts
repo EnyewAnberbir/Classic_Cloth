@@ -454,7 +454,15 @@ type Shot = { pos: THREE.Vector3; at: THREE.Vector3 };
 
 /* ──────────────────────────── create ──────────────────────────── */
 
-export function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOptions): Film {
+/** Hands the main thread back to the browser for a moment, so the page keeps animating. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/**
+ * Builds the set. It is asynchronous so the page stays responsive meanwhile:
+ * shaders compile in the background (KHR_parallel_shader_compile) instead of
+ * stalling the first frame, which on integrated graphics took around a second.
+ */
+export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOptions): Promise<Film> {
   const high = quality === "high";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, high ? 1.75 : 1.25));
@@ -723,14 +731,23 @@ export function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOptions):
   spill.target.position.set(0, 0, DOOR_Z + 8);
   scene.add(spill, spill.target);
 
+  // Compile the set's shaders off the main thread before the reflection capture uses them.
+  await breathe();
+  await renderer.compileAsync(scene, camera);
+
   /* Environment for reflections, captured once from the finished set. */
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.background = fogColor;
+  // The sun is still during the capture: draw its shadow once, not once per cube face.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   const env = pmrem.fromScene(scene, 0.03, 0.1, 200, { position: new THREE.Vector3(0, 1.6, -8) });
+  renderer.shadowMap.autoUpdate = true;
   scene.environment = env.texture;
   scene.environmentIntensity = 0.4;
   pmrem.dispose();
   scene.background = sky;
+  await breathe();
 
   /* The figure, added after the capture so it is not baked into the reflections. */
   const rig = buildFigure(knitBump());
@@ -849,6 +866,9 @@ export function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOptions):
     if (water instanceof Reflector) water.dispose();
     renderer.dispose();
   };
+
+  // The lit set (with its reflections) and the figure need their own shader variants.
+  await renderer.compileAsync(scene, camera);
 
   return { frame, resize, dispose };
 }

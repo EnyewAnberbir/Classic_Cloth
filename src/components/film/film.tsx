@@ -122,13 +122,27 @@ export function Film() {
     };
 
     import("./scene")
-      .then(({ createFilm, canRenderWebGL }) => {
+      .then(async ({ createFilm, canRenderWebGL }) => {
         if (disposed) return;
         if (!canRenderWebGL()) {
           setMode("poster");
           return;
         }
-        film = createFilm(el, { quality: low ? "low" : "high" });
+        // Building the set holds the main thread for a moment (shader compilation on the GPU
+        // driver). Do it behind the intro curtain when that is up; otherwise let the page's
+        // entrance land first, so the header and titles are always on screen meanwhile.
+        const curtain = !!document.querySelector("[data-preloader]")?.checkVisibility?.();
+        await new Promise<void>((resolve) => setTimeout(resolve, curtain ? 0 : 1100));
+        await new Promise<void>((resolve) =>
+          "requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 400 }) : resolve(),
+        );
+        if (disposed) return;
+        const built = await createFilm(el, { quality: low ? "low" : "high" });
+        if (disposed) {
+          built.dispose();
+          return;
+        }
+        film = built;
         size();
         current = reduceRef.current ? STILL : scrollYProgress.get();
         setMode("film");
