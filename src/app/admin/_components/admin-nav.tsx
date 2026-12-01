@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { signOut } from "@/app/account/actions";
+import { SignOutButton } from "@/app/account/sign-out-button";
 
 const items = [
   { href: "/admin", label: "Overview" },
@@ -57,9 +57,7 @@ export function AdminNav({ name, brand }: { name: string; brand: string }) {
           <Link href="/" className="a-btn a-btn-ghost" target="_blank">
             View store ↗
           </Link>
-          <form action={signOut}>
-            <button className="a-btn a-btn-ghost">Sign out</button>
-          </form>
+          <SignOutButton className="a-btn a-btn-ghost" />
         </div>
       </div>
     </aside>
