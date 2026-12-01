@@ -6,11 +6,13 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { useEffect, useState } from "react";
 import { cart, useCart } from "@/components/cart/cart-store";
 import { useSettings } from "@/components/settings/settings-provider";
+import { AccountMenu } from "./account-menu";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const nav = [
   { href: "/showroom", label: "Showroom" },
+  { href: "/collections", label: "Collections" },
   { href: "/account", label: "Account" },
 ];
 
@@ -31,11 +33,14 @@ export function Header() {
     setSolid(y > 24 && !document.documentElement.hasAttribute("data-cinema"));
   });
 
-  // Close the menu when the route changes.
+  // Close the menu and bring the header back when the route changes: a page arrives
+  // at the top, so a header tucked away while scrolling the last one must show again.
   const [shownFor, setShownFor] = useState(pathname);
   if (shownFor !== pathname) {
     setShownFor(pathname);
     setMenu(false);
+    setHidden(false);
+    setSolid(false);
   }
 
   useEffect(() => {
@@ -61,9 +66,9 @@ export function Header() {
       >
         <div className="mx-auto grid h-16 max-w-[1680px] grid-cols-[1fr_auto_1fr] items-center px-5 md:h-[72px] md:px-10">
           {/* Keeps the name centred; the links sit on the right. */}
-          <span className="hidden md:block" aria-hidden />
+          <span className="hidden lg:block" aria-hidden />
           <button
-            className="eyebrow flex items-center gap-3 justify-self-start md:hidden"
+            className="eyebrow flex items-center gap-3 justify-self-start lg:hidden"
             onClick={() => setMenu((m) => !m)}
             aria-label={menu ? "Close menu" : "Open menu"}
             aria-expanded={menu}
@@ -75,17 +80,23 @@ export function Header() {
             {menu ? "Close" : "Menu"}
           </button>
 
-          <Link href="/" aria-label={`${brand.name} home`} className="font-serif text-[26px] leading-none tracking-[0.32em] md:text-[30px]">
+          <Link href="/" aria-label={`${brand.name} home`} className="whitespace-nowrap font-serif text-[clamp(17px,5.2vw,26px)] leading-none tracking-[0.2em] md:text-[30px] md:tracking-[0.32em]">
             {brand.name}
           </Link>
 
-          <div className="flex items-center justify-end gap-7">
-            <Link href="/showroom" className="eyebrow link hidden lg:inline-block">
-              Showroom
-            </Link>
-            <Link href="/account" className="eyebrow link hidden md:inline-block">
-              Account
-            </Link>
+          <div className="flex items-center justify-end gap-4 md:gap-7">
+            {nav
+              .filter((item) => item.href !== "/account")
+              .map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                  className="eyebrow link hidden lg:inline-block"
+                >
+                  {item.label}
+                </Link>
+              ))}
             <button onClick={() => cart.open()} className="eyebrow link flex items-center gap-1.5" aria-label={`Open bag, ${count} items`}>
               Bag
               <span className="relative inline-block min-w-[1.6em] overflow-hidden text-center tabular-nums">
@@ -103,6 +114,7 @@ export function Header() {
                 </AnimatePresence>
               </span>
             </button>
+            <AccountMenu />
           </div>
         </div>
       </motion.header>
@@ -110,7 +122,7 @@ export function Header() {
       <AnimatePresence>
         {menu && (
           <motion.div
-            className="fixed inset-0 z-40 flex flex-col bg-paper px-5 pb-10 pt-28 md:hidden"
+            className="fixed inset-0 z-40 flex flex-col bg-paper px-5 pb-10 pt-28 md:px-10 lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
