@@ -336,3 +336,34 @@ body {
     background: var(--color-mist);
   }
 }
+
+/* ── Checkout map (Leaflet) ───────────────────────────────── */
+@keyframes pin-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(11 11 11 / 0.35); }
+  100% { box-shadow: 0 0 0 18px rgb(11 11 11 / 0); }
+}
+.checkout-map {
+  /* Leaflet's panes use z-index 400+: keep them inside the map, under the header. */
+  isolation: isolate;
+  background: var(--color-mist);
+  font-family: inherit;
+}
+.checkout-map .leaflet-tile-pane {
+  filter: grayscale(1) contrast(0.92) brightness(1.06);
+}
+.checkout-map .leaflet-control-zoom {
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.checkout-map .leaflet-control-zoom a {
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  border-radius: 0 !important;
+  color: var(--color-ink);
+}
+.checkout-map .leaflet-control-attribution {
+  font-size: 9px;
+  background: rgb(255 255 255 / 0.7);
+}

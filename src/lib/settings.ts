@@ -10,10 +10,19 @@ export const DEFAULT_SETTINGS = {
     season: "Autumn · Winter 2026",
   },
   shipping: {
-    free_over_cents: 15000,
-    flat_cents: 900,
-    note: "Complimentary shipping over $150 · 30-day returns",
+    // In santim (ETB × 100): ETB 28,500 and ETB 1,710, the previous $150 and $9 at 1 USD = 190 ETB.
+    free_over_cents: 2_850_000,
+    flat_cents: 171_000,
+    note: "Complimentary shipping over ETB 28,500 · 30-day returns",
     returns_text: "Dispatched within 1 to 3 business days. Complimentary returns within 30 days, unworn with tags.",
+  },
+  store: {
+    support_phone: "0909090909",
+    support_hours: "Every day, 8:00 to 20:00",
+    pickup_name: "ENEX Maison atelier",
+    pickup_address: "Bole Road, Addis Ababa",
+    pickup_hours: "Monday to Saturday, 9:00 to 19:00",
+    pickup_note: "Ready for collection within 24 hours. Bring the order number and an ID.",
   },
   payments: {
     cbe_account_name: "ENEX Maison",
@@ -100,10 +109,23 @@ export const SETTINGS_FORM: {
     title: "Shipping and returns",
     help: "Used by the bag, checkout and the order total the database calculates.",
     fields: [
-      { name: "free_over_cents", label: "Free shipping from (USD)", type: "money" },
-      { name: "flat_cents", label: "Flat shipping rate (USD)", type: "money" },
+      { name: "free_over_cents", label: "Free shipping from (ETB)", type: "money" },
+      { name: "flat_cents", label: "Flat shipping rate (ETB)", type: "money" },
       { name: "note", label: "Shipping note (bag, product page, menu)" },
       { name: "returns_text", label: "Shipping and returns text (product page)", type: "textarea" },
+    ],
+  },
+  {
+    key: "store",
+    title: "Store and support",
+    help: "The support line shown at checkout, and the store where customers pick up in person.",
+    fields: [
+      { name: "support_phone", label: "Support phone number" },
+      { name: "support_hours", label: "Support hours" },
+      { name: "pickup_name", label: "Pickup store name" },
+      { name: "pickup_address", label: "Pickup store address" },
+      { name: "pickup_hours", label: "Pickup opening hours" },
+      { name: "pickup_note", label: "Pickup note", type: "textarea" },
     ],
   },
   {
@@ -165,12 +187,6 @@ export const SETTINGS_FORM: {
       { name: "intro", label: "Introduction", type: "textarea" },
       { name: "image", label: "Image", type: "image" },
     ],
-  },
-  {
-    key: "footer",
-    title: "Footer",
-    help: "The line at the foot of every page.",
-    fields: [{ name: "copyright", label: "Copyright line" }],
   },
   {
     key: "seo",
