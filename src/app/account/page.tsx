@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { money } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "./actions";
+import { SignOutButton } from "./sign-out-button";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -44,7 +44,8 @@ async function AccountContent() {
       .from("orders")
       .select("id, number, status, total_cents, created_at")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .limit(5),
     supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
   ]);
   const isAdmin = profile?.role === "admin";
@@ -64,21 +65,29 @@ async function AccountContent() {
               Admin dashboard
             </Link>
           )}
-          <form action={signOut}>
-            <button className="btn btn-outline">Sign out</button>
-          </form>
+          <SignOutButton className="btn btn-outline" />
         </div>
       </div>
 
-      <h2 className="eyebrow mt-16">Orders</h2>
+      <div className="mt-16 flex items-baseline justify-between gap-6">
+        <h2 className="eyebrow">Recent orders</h2>
+        <Link href="/account/orders" className="eyebrow link">
+          View all orders →
+        </Link>
+      </div>
       <ul className="mt-6 border-t border-line">
         {(orders ?? []).length === 0 && <li className="border-b border-line py-8 text-muted">No orders yet.</li>}
         {(orders ?? []).map((o) => (
-          <li key={o.id} className="grid grid-cols-2 items-center gap-4 border-b border-line py-6 md:grid-cols-4">
-            <span className="font-serif text-2xl">№ {o.number}</span>
-            <span className="eyebrow">{o.status}</span>
-            <span className="text-[13px] text-muted">{new Date(o.created_at).toLocaleDateString()}</span>
-            <span className="text-right tabular-nums">{money(o.total_cents)}</span>
+          <li key={o.id} className="border-b border-line">
+            <Link
+              href="/account/orders"
+              className="grid grid-cols-2 items-center gap-4 py-6 transition-colors hover:bg-mist/60 md:grid-cols-4"
+            >
+              <span className="font-serif text-2xl">№ {o.number}</span>
+              <span className="eyebrow">{o.status}</span>
+              <span className="text-[13px] text-muted">{new Date(o.created_at).toLocaleDateString()}</span>
+              <span className="text-right tabular-nums">{money(o.total_cents)}</span>
+            </Link>
           </li>
         ))}
       </ul>
