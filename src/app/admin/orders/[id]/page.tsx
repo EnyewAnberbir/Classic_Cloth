@@ -1,23 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin";
-import { money } from "@/lib/format";
-import { Badge, PageHeader, Section } from "../../_components/ui";
+import { money, usd } from "@/lib/format";
+import { usdCents } from "@/lib/pricing";
+import { Badge, PageHeader, Section, Thumb } from "../../_components/ui";
 import { OrderControls } from "../order-controls";
-import type { OrderStatus } from "../statuses";
+import { OrderWorkflow } from "../order-workflow";
+import { statusName, type OrderStatus } from "../statuses";
 
 export const metadata: Metadata = { title: "Order" };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
-export default async function OrderPage({ params }: PageProps<"/admin/orders/[id]">) {
+export default function OrderPage({ params }: PageProps<"/admin/orders/[id]">) {
+  return (
+    <Suspense fallback={<div className="grid gap-6"><div className="h-24 animate-pulse bg-mist" /><div className="a-card h-72 animate-pulse bg-mist" /><div className="a-card h-64 animate-pulse bg-mist" /></div>}>
+      <Order params={params} />
+    </Suspense>
+  );
+}
+
+async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["params"] }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const { supabase } = await requireAdmin();
   const { data: o } = await supabase
     .from("orders")
-    .select("*, order_items(id, product_id, name, color, size, unit_price_cents, quantity, products(slug))")
+    .select("*, order_items(id, product_id, name, color, size, unit_price_cents, quantity, products(slug, product_images(url, sort)))")
     .eq("id", id)
     .maybeSingle();
   if (!o) notFound();
@@ -33,6 +44,15 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
         : payment.option === "transfer"
           ? ["CBE bank transfer", payment.reference ? `Reference ${payment.reference}` : "No reference given yet"]
           : ["CBE Birr", payment.phone];
+  // What the customer was asked to pay: cards in USD, Telebirr and CBE in birr (recorded by place_order).
+  const totalUsd = payment?.amount_usd_cents != null ? Number(payment.amount_usd_cents) : usdCents(o.total_cents);
+  if (payment) {
+    paymentLines.push(
+      payment.currency === "USD"
+        ? `Due ${usd(totalUsd)} (${money(o.total_cents)})`
+        : `Due ${money(o.total_cents)} (${usd(totalUsd)})`,
+    );
+  }
   const items = (o.order_items ?? []) as {
     id: string;
     product_id: string | null;
@@ -41,13 +61,33 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
     size: string;
     unit_price_cents: number;
     quantity: number;
+    products: { slug: string; product_images: { url: string; sort: number }[] | null } | null;
   }[];
+  const pickup = address.delivery === "pickup";
+  const status = o.status as OrderStatus;
+  const mapUrl =
+    address.lat && address.lng
+      ? `https://www.openstreetmap.org/?mlat=${address.lat}&mlon=${address.lng}#map=18/${address.lat}/${address.lng}`
+      : undefined;
+  const due = payment?.currency === "USD" ? `${usd(totalUsd)} (${money(o.total_cents)})` : `${money(o.total_cents)} (${usd(totalUsd)})`;
 
   return (
     <>
       <PageHeader eyebrow={new Date(o.created_at).toLocaleString()} title={`Order № ${o.number}`} back={{ href: "/admin/orders", label: "Orders" }}>
-        <Badge tone={o.status}>{o.status}</Badge>
+        <Badge tone={o.status}>{statusName(status, pickup)}</Badge>
       </PageHeader>
+
+      <div className="mb-6">
+        <OrderWorkflow
+          id={o.id}
+          status={status}
+          pickup={pickup}
+          at={{ placed: o.created_at, paid: o.paid_at, shipped: o.shipped_at, fulfilled: o.fulfilled_at, cancelled: o.cancelled_at }}
+          payment={{ method: payment?.method ?? null, title: paymentLines[0] ?? "Not recorded", detail: paymentLines.slice(1, -1).filter(Boolean) as string[], due }}
+          customer={{ name: address.name || o.email, phone: address.phone }}
+          destination={pickup ? undefined : { address: [address.address, address.city].filter(Boolean).join(", "), mapUrl }}
+        />
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <div className="grid content-start gap-6">
@@ -67,13 +107,16 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
                 {items.map((i) => (
                   <tr key={i.id}>
                     <td>
-                      {i.product_id ? (
-                        <Link href={`/admin/products/${i.product_id}`} className="hover:underline">
-                          {i.name}
-                        </Link>
-                      ) : (
-                        i.name
-                      )}
+                      <span className="flex items-center gap-3">
+                        <Thumb src={[...(i.products?.product_images ?? [])].sort((a, b) => a.sort - b.sort)[0]?.url} className="h-12 w-10" />
+                        {i.product_id ? (
+                          <Link href={`/admin/products/${i.product_id}`} className="hover:underline">
+                            {i.name}
+                          </Link>
+                        ) : (
+                          i.name
+                        )}
+                      </span>
                     </td>
                     <td>{i.color}</td>
                     <td>{i.size}</td>
@@ -90,14 +133,17 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
               <dt className="text-muted">Shipping</dt>
               <dd className="text-right tabular-nums">{o.shipping_cents ? money(o.shipping_cents) : "Complimentary"}</dd>
               <dt className="font-medium">Total</dt>
-              <dd className="text-right font-medium tabular-nums">{money(o.total_cents)}</dd>
+              <dd className="text-right font-medium tabular-nums">
+                {money(o.total_cents)}
+                <span className="block text-[12px] font-normal text-muted">{usd(totalUsd)}</span>
+              </dd>
             </dl>
           </Section>
         </div>
 
         <div className="grid content-start gap-6">
-          <Section title="Fulfilment">
-            <OrderControls id={o.id} status={o.status as OrderStatus} notes={o.notes ?? ""} />
+          <Section title="Notes">
+            <OrderControls key={status} id={o.id} status={status} notes={o.notes ?? ""} />
           </Section>
           <Section title="Payment">
             {paymentLines.filter(Boolean).map((l, i) => (
@@ -106,7 +152,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
               </p>
             ))}
             <p className="mt-3 text-[12px] text-muted">
-              Payments are not connected yet: confirm the money has arrived, then set the status to “paid”.
+              Payments are not connected to a provider yet: check the money has arrived, then confirm it under Order progress.
             </p>
           </Section>
           <Section title="Customer">
@@ -115,16 +161,40 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
               {o.email}
             </a>
             <p className="mt-1 text-[12px] text-muted">{o.user_id ? "Has an account" : "Guest checkout"}</p>
-            <h3 className="a-label mt-5">Ship to</h3>
-            <address className="text-[13px] not-italic leading-relaxed">
-              {[address.name, address.address, [address.postal, address.city].filter(Boolean).join(" "), address.country]
-                .filter(Boolean)
-                .map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-            </address>
+            {address.phone && (
+              <a href={`tel:${address.phone}`} className="mt-1 block text-[13px] text-muted underline-offset-4 hover:underline">
+                {address.phone}
+              </a>
+            )}
+            {address.delivery === "pickup" ? (
+              <>
+                <h3 className="a-label mt-5">Pickup in store</h3>
+                <p className="text-[13px] text-muted">The customer collects the order. No shipping charged.</p>
+              </>
+            ) : (
+              <>
+                <h3 className="a-label mt-5">{address.delivery ? "Home delivery to" : "Ship to"}</h3>
+                <address className="text-[13px] not-italic leading-relaxed">
+                  {[address.name, address.address, [address.postal, address.city].filter(Boolean).join(" "), address.country]
+                    .filter(Boolean)
+                    .map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                </address>
+                {mapUrl && (
+                  <a
+                    href={mapUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-[13px] underline underline-offset-4"
+                  >
+                    Open the pinned location ↗
+                  </a>
+                )}
+              </>
+            )}
           </Section>
         </div>
       </div>

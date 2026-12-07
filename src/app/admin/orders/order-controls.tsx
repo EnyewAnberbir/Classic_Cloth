@@ -18,20 +18,26 @@ export function OrderControls({ id, status, notes }: { id: string; status: Order
         run(() => updateOrder(id, { status: s, notes: n }));
       }}
     >
-      <Field label="Status">
-        <select className="a-input" value={s} onChange={(e) => setS(e.target.value as OrderStatus)}>
-          {ORDER_STATUSES.map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Internal notes" hint="Tracking numbers, gift notes, anything the team should know. Not shown to the customer.">
+      <Field label="Internal notes" hint="Courier name, tracking, gift notes, anything the team should know. Not shown to the customer.">
         <textarea className="a-input" value={n} onChange={(e) => setN(e.target.value)} />
       </Field>
-      <button className="a-btn a-btn-solid" disabled={pending}>
-        {pending ? "Saving…" : "Update order"}
+      {/* The steps above are the usual way; this is for corrections. */}
+      <details className="group text-[13px]">
+        <summary className="cursor-pointer list-none text-muted hover:text-ink">
+          <span className="inline-block transition-transform group-open:rotate-90">›</span> Set the status by hand
+        </summary>
+        <Field label="Status" className="mt-3">
+          <select className="a-input" value={s} onChange={(e) => setS(e.target.value as OrderStatus)}>
+            {ORDER_STATUSES.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </details>
+      <button className="a-btn a-btn-ghost" disabled={pending}>
+        {pending ? "Saving…" : "Save notes"}
       </button>
       <Status status={result} />
     </form>
