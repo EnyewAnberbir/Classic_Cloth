@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { getProduct, getProducts, getRelated } from "@/lib/catalog";
 import { ProductCard } from "@/components/product/product-card";
 import { SplitText } from "@/components/motion/split-text";
@@ -14,7 +15,22 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   return product ? { title: product.name, description: product.description } : { title: "Not found" };
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto grid max-w-[1680px] gap-10 px-5 pt-24 md:grid-cols-2 md:px-10 md:pt-32">
+          <div className="aspect-[4/5] animate-pulse bg-mist" />
+          <div className="h-80 animate-pulse bg-mist" />
+        </div>
+      }
+    >
+      <Product params={params} />
+    </Suspense>
+  );
+}
+
+async function Product({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();

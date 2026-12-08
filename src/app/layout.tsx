@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Script from "next/script";
+import { Suspense } from "react";
 import { Instrument_Serif, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
@@ -32,23 +34,35 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} antialiased`} suppressHydrationWarning>
       <head>
-        {/* Skip the intro on repeat visits before the page paints. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem("enex-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`,
-          }}
-        />
+        {/* Skip the intro on repeat visits before the page paints. next/script puts it in the
+            server HTML, so React never renders a <script> element itself (which it warns about). */}
+        <Script id="intro-seen" strategy="beforeInteractive">
+          {`try{if(sessionStorage.getItem("enex-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`}
+        </Script>
       </head>
-      <body className="min-h-screen overflow-x-clip bg-paper text-ink">
+      <body className="flex min-h-svh flex-col overflow-x-clip bg-paper text-ink">
         <MotionProvider>
           <Settings>
-            <Preloader />
-            <SmoothScroll />
+            {/* These read the current path (usePathname). On routes with dynamic params that is only
+                known per request, so each sits in its own Suspense boundary and streams in at once. */}
+            <Suspense fallback={null}>
+              <Preloader />
+            </Suspense>
+            <Suspense fallback={null}>
+              <SmoothScroll />
+            </Suspense>
             <ScrollProgress />
-            <Cursor />
-            <Header />
-            <main>{children}</main>
-            <Footer />
+            <Suspense fallback={null}>
+              <Cursor />
+            </Suspense>
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
+            {/* Grows to fill short pages, so the footer rests at the bottom of the window. */}
+            <main className="flex-1">{children}</main>
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
             <CartDrawer />
           </Settings>
         </MotionProvider>
