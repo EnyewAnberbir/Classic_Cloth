@@ -140,7 +140,10 @@ export function Header() {
                     <Link
                       href={item.href}
                       onClick={() => setMenu(false)}
-                      className="flex items-baseline justify-between py-4 font-serif text-5xl leading-none"
+                      aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                      className={`flex items-baseline justify-between py-3.5 font-serif text-[1.75rem] leading-none transition-colors md:py-4 md:text-4xl ${
+                        pathname.startsWith(item.href) ? "text-ink" : "text-ink/80 hover:text-ink"
+                      }`}
                     >
                       {item.label}
                       <span className="eyebrow text-muted">0{i + 1}</span>
