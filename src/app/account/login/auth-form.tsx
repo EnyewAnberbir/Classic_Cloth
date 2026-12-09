@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,8 +8,14 @@ import { createAccount } from "../actions";
 
 type Mode = "signin" | "signup";
 
+/** A path on this site to return to after signing in, or null. */
+function safeNext(v: string | null) {
+  return v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") && !v.startsWith("/account/login") ? v : null;
+}
+
 export function AuthForm({ configured }: { configured: boolean }) {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +50,13 @@ export function AuthForm({ configured }: { configured: boolean }) {
   }
 
   async function goHome(supabase: NonNullable<ReturnType<typeof createClient>>, userId: string) {
-    // Admins go straight to the dashboard; everyone else to their account.
+    // Back to where they were going (e.g. checkout), if that is a page of this site.
+    if (next) {
+      router.push(next);
+      router.refresh();
+      return;
+    }
+    // Otherwise admins go straight to the dashboard; everyone else to their account.
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
     router.push(profile?.role === "admin" ? "/admin" : "/account");
     router.refresh();
@@ -57,6 +69,11 @@ export function AuthForm({ configured }: { configured: boolean }) {
       transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       className="mt-12 max-w-md"
     >
+      {next?.startsWith("/checkout") && (
+        <p className="mb-8 flex items-center gap-3 border-l border-ink bg-mist px-4 py-3 text-[13px]" role="status">
+          Sign in or create an account to check out. Your bag is saved.
+        </p>
+      )}
       <div className="flex gap-8 border-b border-line" role="tablist">
         {(["signin", "signup"] as Mode[]).map((m) => (
           <button

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import { getSettings } from "@/lib/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AuthForm } from "./auth-form";
@@ -29,7 +30,10 @@ export default async function LoginPage() {
           {copy.title} {copy.title_emphasis && <em>{copy.title_emphasis}</em>}
         </h1>
         <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-muted">{copy.intro}</p>
-        <AuthForm configured={isSupabaseConfigured} />
+        {/* AuthForm reads ?next= (where to go after signing in). */}
+        <Suspense fallback={<div className="mt-12 h-80 max-w-md animate-pulse bg-mist" />}>
+          <AuthForm configured={isSupabaseConfigured} />
+        </Suspense>
       </div>
     </div>
   );

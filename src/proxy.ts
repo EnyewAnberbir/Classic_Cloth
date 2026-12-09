@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/config";
 
-/** Keeps the Supabase session cookie fresh on pages that use it. */
+/** Pages only a signed-in customer may open; others are sent to sign in, then back. */
+const SIGNED_IN_ONLY = ["/checkout"];
+
+/** Keeps the Supabase session cookie fresh on pages that use it, and guards checkout. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response;
@@ -17,7 +20,20 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+  if (!user && SIGNED_IN_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    const login = request.nextUrl.clone();
+    login.pathname = "/account/login";
+    login.search = `?next=${encodeURIComponent(pathname + search)}`;
+    const redirect = NextResponse.redirect(login);
+    // Keep any refreshed session cookies on the redirect.
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
   return response;
 }
 
