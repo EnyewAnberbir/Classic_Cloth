@@ -97,7 +97,12 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-            <button onClick={() => cart.open()} className="eyebrow link flex items-center gap-1.5" aria-label={`Open bag, ${count} items`}>
+            <button
+              onClick={() => cart.open()}
+              data-bag-target
+              className="eyebrow link flex items-center gap-1.5"
+              aria-label={`Open bag, ${count} items`}
+            >
               Bag
               <span className="relative inline-block min-w-[1.6em] overflow-hidden text-center tabular-nums">
                 <AnimatePresence mode="popLayout" initial={false}>

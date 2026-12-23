@@ -1099,6 +1099,7 @@ function PieceInspector({
   const [size, setSize] = useState<string | null>(product?.sizes.length === 1 ? product.sizes[0] : null);
   const [state, setState] = useState<"idle" | "added" | "need-size">("idle");
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const figure = useRef<HTMLDivElement>(null);
   const image = color?.image ?? piece.image;
   const worn = color?.name === piece.colorName;
 
@@ -1109,17 +1110,21 @@ function PieceInspector({
       setTimeout(() => setState("idle"), 1200);
       return;
     }
-    cart.add({
-      productId: product.id,
-      slug: product.slug,
-      name: product.name,
-      priceCents: product.priceCents,
-      color,
-      size,
-      silhouette: product.silhouette,
-      pairSilhouette: product.pairSilhouette,
-      image,
-    });
+    cart.add(
+      {
+        productId: product.id,
+        slug: product.slug,
+        name: product.name,
+        priceCents: product.priceCents,
+        color,
+        size,
+        silhouette: product.silhouette,
+        pairSilhouette: product.pairSilhouette,
+        image,
+      },
+      1,
+      figure.current,
+    );
     setState("added");
     setTimeout(() => setState("idle"), 1800);
   }
@@ -1149,6 +1154,7 @@ function PieceInspector({
       <div className="mt-6 grid gap-8 md:grid-cols-[1.1fr_1fr] md:gap-10">
         {/* Close inspection: hover (or tap) to magnify where you point. */}
         <div
+          ref={figure}
           className="relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-mist"
           data-cursor={zoom ? undefined : "Zoom"}
           onPointerMove={(e) => {

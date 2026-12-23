@@ -211,8 +211,8 @@ export function GarmentRail({ products, title = "On the rail" }: { products: Pro
             setOpen(null);
             setLanded((l) => ({ id: selected.id, n: (l?.n ?? 0) + 1 }));
             requestAnimationFrame(() => buttons.current[i]?.focus({ preventScroll: true }));
-            // The bag opens once the piece is back on its hook.
-            if (line) cart.add(line);
+            // Once the piece is back on its hook, it drops off it into the bag.
+            if (line) cart.add(line, 1, boxes.current[i]);
           }}
         />
       )}

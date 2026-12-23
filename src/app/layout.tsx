@@ -5,6 +5,7 @@ import { Instrument_Serif, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { BagDrop } from "@/components/cart/bag-drop";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Cursor } from "@/components/motion/cursor";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Footer />
             </Suspense>
             <CartDrawer />
+            <BagDrop />
           </Settings>
         </MotionProvider>
       </body>

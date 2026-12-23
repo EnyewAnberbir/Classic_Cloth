@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { money } from "@/lib/format";
 import { Price } from "./price";
 import type { Product } from "@/lib/types";
@@ -29,6 +29,7 @@ export function ProductCard({
   const alt =
     next !== color && next.image ? next.image : product.images.find((i) => i !== src) ?? null;
   const [added, setAdded] = useState<string | null>(null);
+  const shot = useRef<HTMLDivElement>(null);
 
   return (
     <motion.article
@@ -43,7 +44,7 @@ export function ProductCard({
       <div className={`relative ${ratio} overflow-hidden bg-mist`}>
         <Link href={`/products/${product.slug}`} data-cursor="View" className="absolute inset-0 z-10" aria-label={product.name} />
 
-        <div className="photo absolute inset-[9%] transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04]">
+        <div ref={shot} className="photo absolute inset-[9%] transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.04]">
           <div className={`absolute inset-0 transition-opacity duration-700 ${alt ? "group-hover:opacity-0" : ""}`}>
             <ProductVisual
               src={src}
@@ -83,17 +84,21 @@ export function ProductCard({
               <button
                 key={s}
                 onClick={() => {
-                  cart.add({
-                    productId: product.id,
-                    slug: product.slug,
-                    name: product.name,
-                    priceCents: product.priceCents,
-                    color,
-                    size: s,
-                    silhouette: product.silhouette,
-                    pairSilhouette: product.pairSilhouette,
-                    image: src ?? undefined,
-                  });
+                  cart.add(
+                    {
+                      productId: product.id,
+                      slug: product.slug,
+                      name: product.name,
+                      priceCents: product.priceCents,
+                      color,
+                      size: s,
+                      silhouette: product.silhouette,
+                      pairSilhouette: product.pairSilhouette,
+                      image: src ?? undefined,
+                    },
+                    1,
+                    shot.current,
+                  );
                   setAdded(s);
                   setTimeout(() => setAdded(null), 1600);
                 }}

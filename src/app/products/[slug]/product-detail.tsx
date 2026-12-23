@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dualMoney, money } from "@/lib/format";
 import { lineUsdCents } from "@/lib/pricing";
 import { Price } from "@/components/product/price";
@@ -28,6 +28,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const lead = photoFor(product, color);
   const gallery = lead ? [lead, ...product.images.filter((i) => i !== lead && !product.colors.some((c) => c.image === i))] : [];
   const [shot, setShot] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
   const main = gallery[shot] ?? lead;
 
   function add() {
@@ -49,6 +50,7 @@ export function ProductDetail({ product }: { product: Product }) {
         image: lead ?? undefined,
       },
       qty,
+      stage.current,
     );
     setState("added");
     setTimeout(() => setState("idle"), 1800);
@@ -58,7 +60,7 @@ export function ProductDetail({ product }: { product: Product }) {
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-20">
       {/* Gallery */}
       <div>
-        <div className="relative aspect-[4/5] overflow-hidden bg-mist">
+        <div ref={stage} className="relative aspect-[4/5] overflow-hidden bg-mist">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`${color.name}-${main}`}
