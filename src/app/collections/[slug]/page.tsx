@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getCategory, getProductsByCategory } from "@/lib/catalog";
+import { GarmentRail } from "@/components/product/garment-rail";
 import { ProductGrid } from "@/components/product/product-grid";
 import { CollectionHero } from "./collection-hero";
 
@@ -28,6 +29,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
         description={category.description}
         count={products.length}
       />
+      <GarmentRail products={products} />
       <ProductGrid products={products} />
     </div>
   );
