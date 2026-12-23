@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Skip the intro on repeat visits before the page paints. next/script puts it in the
             server HTML, so React never renders a <script> element itself (which it warns about). */}
         <Script id="intro-seen" strategy="beforeInteractive">
-          {`try{if(sessionStorage.getItem("enex-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`}
+          {`try{if(sessionStorage.getItem("ethio-classic-intro"))document.documentElement.classList.add("intro-seen")}catch(e){}`}
         </Script>
       </head>
       <body className="flex min-h-svh flex-col overflow-x-clip bg-paper text-ink">

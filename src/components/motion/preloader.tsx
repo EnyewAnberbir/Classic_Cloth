@@ -17,7 +17,7 @@ export function Preloader() {
 
   useEffect(() => {
     if (off) return;
-    if (sessionStorage.getItem("enex-intro") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (sessionStorage.getItem("ethio-classic-intro") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const id = requestAnimationFrame(() => setShow(false));
       return () => cancelAnimationFrame(id);
     }
@@ -25,7 +25,7 @@ export function Preloader() {
       duration: 1.8,
       ease: [0.65, 0, 0.35, 1],
       onComplete: () => {
-        sessionStorage.setItem("enex-intro", "1");
+        sessionStorage.setItem("ethio-classic-intro", "1");
         setShow(false);
       },
     });

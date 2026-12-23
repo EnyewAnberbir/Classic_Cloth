@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { useRef } from "react";
 
 const TEXT =
-  "ENEX makes a wardrobe for a slower kind of elegance. Dense knits, pressed wool, fine silk and honest metal, cut in small runs and meant to be worn for years, not seasons.";
+  "Ethio Classic makes a wardrobe for a slower kind of elegance. Dense knits, pressed wool, fine silk and honest metal, cut in small runs and meant to be worn for years, not seasons.";
 const EMPHASIS = /slower|elegance\.|years,/;
 
 /** Each word darkens from grey to ink as it scrolls through the viewport. */

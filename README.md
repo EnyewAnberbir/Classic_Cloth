@@ -1,6 +1,6 @@
-# ENEX: animated clothing store
+# Ethio Classic: animated clothing store
 
-An original, heavily animated storefront for Enex (men, women and couple collections).
+An original, heavily animated storefront for Ethio Classic (men, women and couple collections).
 
 **Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Motion (Framer Motion) · Lenis smooth scroll · Supabase (Postgres, Auth, RLS)
 

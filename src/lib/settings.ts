@@ -5,8 +5,8 @@
  */
 export const DEFAULT_SETTINGS = {
   brand: {
-    name: "ENEX",
-    house: "Maison ENEX",
+    name: "Ethio Classic",
+    house: "Maison Ethio Classic",
     season: "Autumn · Winter 2026",
   },
   shipping: {
@@ -19,17 +19,17 @@ export const DEFAULT_SETTINGS = {
   store: {
     support_phone: "0909090909",
     support_hours: "Every day, 8:00 to 20:00",
-    pickup_name: "ENEX Maison atelier",
+    pickup_name: "Ethio Classic atelier",
     pickup_address: "Bole Road, Addis Ababa",
     pickup_hours: "Monday to Saturday, 9:00 to 19:00",
     pickup_note: "Ready for collection within 24 hours. Bring the order number and an ID.",
   },
   payments: {
-    cbe_account_name: "ENEX Maison",
+    cbe_account_name: "Ethio Classic",
     cbe_account_number: "1000 0000 0000",
   },
   home: {
-    eyebrow: "Maison ENEX — Autumn · Winter MMXXVI",
+    eyebrow: "Ethio Classic — Autumn · Winter MMXXVI",
     title: "The Approach",
     chapter1_eyebrow: "Look 01 · Stone Quiet",
     chapter1_text: "Taupe cable half-zip, poplin, black pleated wool, an onyx dial.",
@@ -62,12 +62,12 @@ export const DEFAULT_SETTINGS = {
     image: "/showroom/navy/full-outfit.png",
   },
   footer: {
-    copyright: "© 2026 ENEX Maison",
+    copyright: "© 2026 Ethio Classic",
   },
   seo: {
-    title: "ENEX · Maison of the considered wardrobe",
+    title: "Ethio Classic · Maison of the considered wardrobe",
     description:
-      "ENEX tailoring, knitwear and accessories for men, women and couples. Explore the showroom and shop each look piece by piece.",
+      "Ethio Classic tailoring, knitwear and accessories for men, women and couples. Explore the showroom and shop each look piece by piece.",
   },
 };
 

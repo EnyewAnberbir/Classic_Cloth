@@ -18,7 +18,7 @@ try {
   // No .env: rely on the environment.
 }
 
-const [email, password, fullName = "ENEX Admin"] = process.argv.slice(2);
+const [email, password, fullName = "Ethio Classic Admin"] = process.argv.slice(2);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secret = process.env.SUPABASE_SECRET_KEY;
 

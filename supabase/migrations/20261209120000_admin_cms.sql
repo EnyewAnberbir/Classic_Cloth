@@ -1,4 +1,4 @@
--- ENEX admin dashboard and CMS.
+-- Ethio Classic admin dashboard and CMS.
 --   · roles on profiles, with an allow-list of admin emails (enyew@admin.com)
 --   · admin write access to the whole catalog, orders and customers, through RLS
 --   · CMS tables: looks (the showroom), look_pieces and site_settings (page copy)
@@ -136,14 +136,14 @@ create table if not exists public.site_settings (
 
 -- Defaults: the copy the store shipped with. Existing values are kept on a re-run.
 insert into public.site_settings (key, value) values
-  ('brand', jsonb_build_object('name', 'ENEX', 'house', 'Maison ENEX', 'season', 'Autumn · Winter 2026')),
+  ('brand', jsonb_build_object('name', 'Ethio Classic', 'house', 'Maison Ethio Classic', 'season', 'Autumn · Winter 2026')),
   ('shipping', jsonb_build_object(
     'free_over_cents', 15000,
     'flat_cents', 900,
     'note', 'Complimentary shipping over $150 · 30-day returns',
     'returns_text', 'Dispatched within 1 to 3 business days. Complimentary returns within 30 days, unworn with tags.')),
   ('home', jsonb_build_object(
-    'eyebrow', 'Maison ENEX — Autumn · Winter MMXXVI',
+    'eyebrow', 'Ethio Classic — Autumn · Winter MMXXVI',
     'title', 'The Approach',
     'chapter1_eyebrow', 'Look 01 · Stone Quiet',
     'chapter1_text', 'Taupe cable half-zip, poplin, black pleated wool, an onyx dial.',
@@ -169,10 +169,10 @@ insert into public.site_settings (key, value) values
     'title_emphasis', 'maison.',
     'intro', 'Follow your orders, keep your bag across devices and receive private previews of new collections.',
     'image', '/showroom/navy/full-outfit.png')),
-  ('footer', jsonb_build_object('copyright', '© 2026 ENEX Maison')),
+  ('footer', jsonb_build_object('copyright', '© 2026 Ethio Classic')),
   ('seo', jsonb_build_object(
-    'title', 'ENEX · Maison of the considered wardrobe',
-    'description', 'ENEX tailoring, knitwear and accessories for men, women and couples. Explore the showroom and shop each look piece by piece.'))
+    'title', 'Ethio Classic · Maison of the considered wardrobe',
+    'description', 'Ethio Classic tailoring, knitwear and accessories for men, women and couples. Explore the showroom and shop each look piece by piece.'))
 on conflict (key) do nothing;
 
 -- ── Row level security ─────────────────────────────────────

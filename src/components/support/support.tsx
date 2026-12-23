@@ -54,10 +54,10 @@ export function SupportPopup({ autoOpenAfter = 4000 }: { autoOpenAfter?: number 
 
   useEffect(() => {
     // On phones the card would cover the form: there it waits to be tapped.
-    if (sessionStorage.getItem("enex-support-seen") || !window.matchMedia("(min-width: 768px)").matches) return;
+    if (sessionStorage.getItem("ethio-classic-support-seen") || !window.matchMedia("(min-width: 768px)").matches) return;
     const id = setTimeout(() => {
       setOpen(true);
-      sessionStorage.setItem("enex-support-seen", "1");
+      sessionStorage.setItem("ethio-classic-support-seen", "1");
     }, autoOpenAfter);
     return () => clearTimeout(id);
   }, [autoOpenAfter]);

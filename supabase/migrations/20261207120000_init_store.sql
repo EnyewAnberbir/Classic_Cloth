@@ -1,4 +1,4 @@
--- Enex store: catalog, profiles, carts and orders.
+-- Ethio Classic store: catalog, profiles, carts and orders.
 -- Run with `supabase db push` (or paste into the Supabase SQL editor).
 
 create extension if not exists "pgcrypto";

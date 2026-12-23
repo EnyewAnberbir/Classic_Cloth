@@ -25,7 +25,7 @@ export function onDrop(fn: (drop: Drop) => void) {
 }
 
 // v2: prices are in santim (ETB). Bags saved under v1 held US cents and are dropped.
-const KEY = "enex-cart-v2";
+const KEY = "ethio-classic-cart-v2";
 const EMPTY: State = { lines: [], open: false, bump: 0, pending: 0 };
 let state: State = EMPTY;
 let hydrated = false;
