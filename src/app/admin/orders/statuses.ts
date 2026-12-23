@@ -43,3 +43,27 @@ export function nextAction(s: OrderStatus, pickup: boolean) {
       return null;
   }
 }
+
+/** What the customer has done since: confirmed a delivery, or been asked to pay again (see orderFlags). */
+export type OrderFlags = { received: boolean; paymentFailedAt: string | null };
+
+/** The status as the team reads it, with the customer's part: completed, or waiting on them. */
+export function orderLabel(s: OrderStatus, pickup: boolean, f: OrderFlags) {
+  if (s === "fulfilled") return f.received ? "Completed" : `${pickup ? "Collected" : "Delivered"} · awaiting customer`;
+  if (s === "pending" && f.paymentFailedAt) return "Not paid · asked to pay again";
+  return statusName(s, pickup);
+}
+
+/** The badge colour for orderLabel. */
+export function orderTone(s: OrderStatus, f: OrderFlags) {
+  if (s === "fulfilled" && !f.received) return "delivered";
+  if (s === "pending" && f.paymentFailedAt) return "low";
+  return s;
+}
+
+/** When the next move is the customer's, not the team's. */
+export function waitingOn(s: OrderStatus, f: OrderFlags) {
+  if (s === "fulfilled" && !f.received) return "Customer to confirm";
+  if (s === "pending" && f.paymentFailedAt) return "Customer to pay again";
+  return null;
+}

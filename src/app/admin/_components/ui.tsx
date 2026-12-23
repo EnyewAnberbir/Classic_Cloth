@@ -67,6 +67,8 @@ const TONES: Record<string, string> = {
   paid: "border-[#7aa7d6] text-[#123e6b] bg-[#eef5fd]",
   shipped: "border-[#9b8fd8] text-[#33267a] bg-[#f3f1fd]",
   fulfilled: "border-[#7cbf98] text-[#0f5132] bg-[#edf8f1]",
+  // Delivered, waiting for the customer to confirm: completed's colour, not yet filled.
+  delivered: "border-[#7cbf98] text-[#0f5132] bg-paper",
   cancelled: "border-ink/15 text-muted bg-mist",
   active: "border-[#7cbf98] text-[#0f5132] bg-[#edf8f1]",
   archived: "border-ink/15 text-muted bg-mist",

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { LiveOrders } from "@/components/orders/live-orders";
+import { orderChannel, orderFlags } from "@/lib/order-updates";
 import { createClient } from "@/lib/supabase/server";
 import { OrdersView, type CustomerOrder } from "./orders-view";
 
@@ -29,6 +31,8 @@ type Row = {
   shipped_at?: string | null;
   fulfilled_at?: string | null;
   cancelled_at?: string | null;
+  received_at?: string | null;
+  payment_failed_at?: string | null;
   shipping_address: Record<string, unknown> | null;
   order_items: {
     id: string;
@@ -50,7 +54,8 @@ async function Orders() {
   const { data } = await supabase
     .from("orders")
     .select(
-      // "*" rather than a column list: the step times (paid_at, …) exist once the timeline migration has run.
+      // "*" rather than a column list: the step times (paid_at, …) and received_at and payment_failed_at
+      // exist once the timeline and confirmation migrations have run.
       "*, order_items(id, name, color, size, quantity, unit_price_cents, products(slug, product_images(url, sort)))",
     )
     .eq("user_id", user.id)
@@ -59,10 +64,14 @@ async function Orders() {
 
   const orders: CustomerOrder[] = (data ?? []).map((o) => {
     const a = (o.shipping_address ?? {}) as Record<string, string | undefined> & { payment?: Record<string, string> };
+    const flags = orderFlags(o);
     return {
       id: o.id,
       number: o.number,
       status: o.status,
+      received: flags.received,
+      receivedAt: flags.receivedAt,
+      paymentFailedAt: flags.paymentFailedAt,
       createdAt: o.created_at,
       at: [o.created_at, o.paid_at ?? null, o.shipped_at ?? null, o.fulfilled_at ?? null],
       subtotal: o.subtotal_cents,
@@ -86,6 +95,7 @@ async function Orders() {
 
   return (
     <>
+      <LiveOrders channel={orderChannel(user.id)} />
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-10">
         <div>
           <Link href="/account" className="eyebrow link text-muted">

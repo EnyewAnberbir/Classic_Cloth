@@ -20,9 +20,10 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verifies the session token here (refreshing it once expired) instead of asking the
+  // auth server on every request: pages, and "Pay" at checkout, no longer wait on it.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const { pathname, search } = request.nextUrl;
   if (!user && SIGNED_IN_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {

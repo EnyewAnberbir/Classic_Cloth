@@ -9,6 +9,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 export type ProgressState = { status: "working" } | { status: "done" } | { status: "error"; message: string };
 
+/** The words of the overlay, for paying again rather than placing an order. */
+export type ProgressCopy = { label: string; stages: string[]; working: string; failed: string; done: string; retry: string };
+
 /**
  * The full-screen moment between "Pay" and the confirmation: the order is placed
  * while each stage ticks off. Stages advance on their own, never past the last one
@@ -20,14 +23,16 @@ export function OrderProgress({
   pickup,
   onFinished,
   onRetry,
+  copy,
 }: {
   state: ProgressState;
   methodLabel: string;
   pickup: boolean;
   onFinished: () => void;
   onRetry: () => void;
+  copy?: Partial<ProgressCopy>;
 }) {
-  const stages = [
+  const stages = copy?.stages ?? [
     "Securing your payment",
     `Confirming with ${methodLabel}`,
     "Reserving your pieces",
@@ -39,17 +44,17 @@ export function OrderProgress({
   // Everything is ticked once the order exists.
   const shown = done ? stages.length : reached;
 
-  // Walk the stages while we wait, holding on the last one.
+  // Walk the stages briskly while we wait, holding on the last one.
   useEffect(() => {
     if (done || failed) return;
-    const id = setInterval(() => setReached((r) => Math.min(r + 1, stages.length - 1)), 900);
+    const id = setInterval(() => setReached((r) => Math.min(r + 1, stages.length - 1)), 300);
     return () => clearInterval(id);
   }, [done, failed, stages.length]);
 
-  // Leave once the final tick and the seal have played.
+  // Leave as soon as the seal has closed: a beat, not a wait.
   useEffect(() => {
     if (!done) return;
-    const id = setTimeout(onFinished, 1500);
+    const id = setTimeout(onFinished, 700);
     return () => clearTimeout(id);
   }, [done, onFinished]);
 
@@ -69,7 +74,7 @@ export function OrderProgress({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Placing your order"
+      aria-label={copy?.label ?? "Placing your order"}
       className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-paper/95 px-5 py-10 backdrop-blur-md"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -102,9 +107,11 @@ export function OrderProgress({
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.4, ease: EASE }}
           >
-            <p className="eyebrow mt-10 text-muted">{done ? "Confirmed" : failed ? "Not placed" : "Your order is in progress"}</p>
+            <p className="eyebrow mt-10 text-muted">
+              {done ? "Confirmed" : failed ? (copy?.failed ?? "Not placed") : (copy?.working ?? "Your order is in progress")}
+            </p>
             <h2 className="mt-3 font-serif text-[clamp(2.4rem,7vw,3.6rem)] leading-[0.95] tracking-[-0.02em]">
-              {done ? "It is yours." : failed ? "Something went wrong." : "One moment…"}
+              {done ? (copy?.done ?? "It is yours.") : failed ? "Something went wrong." : "One moment…"}
             </h2>
           </motion.div>
         </AnimatePresence>
@@ -115,7 +122,7 @@ export function OrderProgress({
               {state.message} Nothing has been charged.
             </p>
             <button type="button" onClick={onRetry} className="btn btn-solid mt-8 px-10">
-              Back to checkout
+              {copy?.retry ?? "Back to checkout"}
             </button>
           </motion.div>
         ) : (

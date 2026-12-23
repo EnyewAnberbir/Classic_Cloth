@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { money } from "@/lib/format";
+import { orderFlags } from "@/lib/order-updates";
 import { Badge, Empty, Notice, PageHeader } from "./_components/ui";
+import { orderLabel, orderTone, type OrderStatus } from "./orders/statuses";
 
 const LOW_STOCK = 5;
 
@@ -25,7 +27,8 @@ export default async function AdminHome() {
       .order("stock")
       .limit(8),
     supabase.from("looks").select("id", { count: "exact", head: true }),
-    supabase.from("orders").select("id, number, email, status, total_cents, created_at").order("created_at", { ascending: false }).limit(8),
+    // "*": received_at and payment_failed_at exist once the confirmation migration has run.
+    supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(8),
   ]);
 
   const all = orders.data ?? [];
@@ -115,7 +118,9 @@ export default async function AdminHome() {
                       </td>
                       <td className="max-w-[220px] truncate">{o.email}</td>
                       <td>
-                        <Badge tone={o.status}>{o.status}</Badge>
+                        <Badge tone={orderTone(o.status as OrderStatus, orderFlags(o))}>
+                          {orderLabel(o.status as OrderStatus, o.shipping_address?.delivery === "pickup", orderFlags(o))}
+                        </Badge>
                       </td>
                       <td className="text-muted">{new Date(o.created_at).toLocaleDateString()}</td>
                       <td className="text-right tabular-nums">{money(o.total_cents)}</td>

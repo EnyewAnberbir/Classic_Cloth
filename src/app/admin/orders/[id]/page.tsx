@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin";
 import { money, usd } from "@/lib/format";
+import { ADMIN_CHANNEL, orderFlags } from "@/lib/order-updates";
+import { LiveOrders } from "@/components/orders/live-orders";
 import { usdCents } from "@/lib/pricing";
 import { Badge, PageHeader, Section, Thumb } from "../../_components/ui";
 import { OrderControls } from "../order-controls";
 import { OrderWorkflow } from "../order-workflow";
-import { statusName, type OrderStatus } from "../statuses";
+import { orderLabel, orderTone, type OrderStatus } from "../statuses";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -69,12 +71,15 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
     address.lat && address.lng
       ? `https://www.openstreetmap.org/?mlat=${address.lat}&mlon=${address.lng}#map=18/${address.lat}/${address.lng}`
       : undefined;
+  const flags = orderFlags(o);
   const due = payment?.currency === "USD" ? `${usd(totalUsd)} (${money(o.total_cents)})` : `${money(o.total_cents)} (${usd(totalUsd)})`;
 
   return (
     <>
+      {/* Redraws when a customer confirms a delivery or pays again. */}
+      <LiveOrders channel={ADMIN_CHANNEL} />
       <PageHeader eyebrow={new Date(o.created_at).toLocaleString()} title={`Order № ${o.number}`} back={{ href: "/admin/orders", label: "Orders" }}>
-        <Badge tone={o.status}>{statusName(status, pickup)}</Badge>
+        <Badge tone={orderTone(status, flags)}>{orderLabel(status, pickup, flags)}</Badge>
       </PageHeader>
 
       <div className="mb-6">
@@ -82,8 +87,24 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
           id={o.id}
           status={status}
           pickup={pickup}
-          at={{ placed: o.created_at, paid: o.paid_at, shipped: o.shipped_at, fulfilled: o.fulfilled_at, cancelled: o.cancelled_at }}
-          payment={{ method: payment?.method ?? null, title: paymentLines[0] ?? "Not recorded", detail: paymentLines.slice(1, -1).filter(Boolean) as string[], due }}
+          at={{
+            placed: o.created_at,
+            paid: o.paid_at,
+            shipped: o.shipped_at,
+            fulfilled: o.fulfilled_at,
+            cancelled: o.cancelled_at,
+            received: flags.receivedAt,
+            paymentFailed: flags.paymentFailedAt,
+          }}
+          received={flags.received}
+          guest={!o.user_id}
+          payment={{
+            method: payment?.method ?? null,
+            title: paymentLines[0] ?? "Not recorded",
+            detail: paymentLines.slice(1, -1).filter(Boolean) as string[],
+            due,
+            resubmitted: payment?.resubmitted_at ?? null,
+          }}
           customer={{ name: address.name || o.email, phone: address.phone }}
           destination={pickup ? undefined : { address: [address.address, address.city].filter(Boolean).join(", "), mapUrl }}
         />
@@ -151,6 +172,15 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
                 {l}
               </p>
             ))}
+            {flags.paymentFailedAt && status === "pending" && (
+              <p className="mt-3 text-[13px] text-[#8a1c12]">Marked not paid. Waiting for the customer to pay again.</p>
+            )}
+            {payment?.resubmitted_at && !flags.paymentFailedAt && (
+              <p className="mt-3 text-[13px] text-[#123e6b]">
+                Paid again {new Date(payment.resubmitted_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                {Number(payment.attempt) > 1 ? ` · attempt ${payment.attempt}` : ""}
+              </p>
+            )}
             <p className="mt-3 text-[12px] text-muted">
               Payments are not connected to a provider yet: check the money has arrived, then confirm it under Order progress.
             </p>

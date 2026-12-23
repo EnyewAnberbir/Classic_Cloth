@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin";
 import { money } from "@/lib/format";
+import { ADMIN_CHANNEL, orderFlags } from "@/lib/order-updates";
+import { LiveOrders } from "@/components/orders/live-orders";
 import { Badge, Empty, PageHeader } from "../_components/ui";
-import { ORDER_STATUSES, nextAction, statusName, type OrderStatus } from "./statuses";
+import { ORDER_STATUSES, nextAction, orderLabel, orderTone, waitingOn, type OrderStatus } from "./statuses";
 
 export const metadata: Metadata = { title: "Orders" };
 
@@ -17,6 +19,9 @@ type Row = {
   created_at: string;
   shipping_address: { name?: string; delivery?: string; area?: string; city?: string; payment?: { method?: string } | null };
   order_items: { quantity: number }[];
+  /** Once the confirmation migration has run. */
+  received_at?: string | null;
+  payment_failed_at?: string | null;
 };
 
 const PAYMENT: Record<string, string> = { card: "Card", telebirr: "Telebirr", cbe: "CBE" };
@@ -26,7 +31,7 @@ const FILTERS: { key: string; label: string }[] = [
   { key: "pending", label: "Awaiting payment" },
   { key: "paid", label: "To dispatch" },
   { key: "shipped", label: "On the way" },
-  { key: "fulfilled", label: "Completed" },
+  { key: "fulfilled", label: "Delivered" },
   { key: "cancelled", label: "Cancelled" },
 ];
 
@@ -45,6 +50,8 @@ export default function OrdersPage({ searchParams }: PageProps<"/admin/orders">)
   return (
     <>
       <PageHeader eyebrow="Sales" title="Orders" />
+      {/* Redraws when a customer confirms a delivery or pays again. */}
+      <LiveOrders channel={ADMIN_CHANNEL} />
       <Suspense fallback={<ListSkeleton />}>
         <OrdersList searchParams={searchParams} />
       </Suspense>
@@ -73,7 +80,8 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
 
   let query = supabase
     .from("orders")
-    .select("id, number, email, status, total_cents, created_at, shipping_address, order_items(quantity)")
+    // "*": received_at and payment_failed_at exist once the confirmation migration has run.
+    .select("*, order_items(quantity)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (status) query = query.eq("status", status);
@@ -98,7 +106,7 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
     { key: "pending", label: "Awaiting payment", hint: "Check the money has arrived" },
     { key: "paid", label: "To dispatch", hint: "Paid, ready to send or prepare" },
     { key: "shipped", label: "On the way", hint: "Out for delivery or at the counter" },
-    { key: "fulfilled", label: "Completed", hint: "Delivered or collected" },
+    { key: "fulfilled", label: "Delivered", hint: "Completed once the customer confirms" },
   ];
 
   return (
@@ -176,7 +184,9 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
               {rows.map((o) => {
                 const a = o.shipping_address ?? {};
                 const pickup = a.delivery === "pickup";
-                const next = nextAction(o.status, pickup);
+                const flags = orderFlags(o);
+                const waiting = waitingOn(o.status, flags);
+                const next = waiting ? null : nextAction(o.status, pickup);
                 const pieces = o.order_items.reduce((n, i) => n + i.quantity, 0);
                 const name = a.name || o.email.split("@")[0];
                 return (
@@ -207,7 +217,7 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
                     </td>
                     <td className="text-[13px]">{PAYMENT[a.payment?.method ?? ""] ?? "—"}</td>
                     <td>
-                      <Badge tone={o.status}>{statusName(o.status, pickup)}</Badge>
+                      <Badge tone={orderTone(o.status, flags)}>{orderLabel(o.status, pickup, flags)}</Badge>
                     </td>
                     <td className="whitespace-nowrap text-[13px]">
                       {next ? (
@@ -216,7 +226,7 @@ async function OrdersList({ searchParams }: { searchParams: PageProps<"/admin/or
                           <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                         </span>
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="text-muted">{waiting ?? "—"}</span>
                       )}
                     </td>
                     <td className="text-right tabular-nums">{money(o.total_cents)}</td>

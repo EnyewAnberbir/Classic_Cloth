@@ -66,19 +66,21 @@ export function CheckoutForm() {
 
   const place = () => {
     setProgress({ status: "working" });
-    // Let the stages read at their own pace even when the server is quick.
-    const minimum = new Promise((r) => setTimeout(r, 2600));
-    const request = placeOrder({
+    // Have the confirmation ready, so leaving the overlay is instant. No waiting beyond
+    // the order itself: the stages run quickly and complete the moment it exists.
+    router.prefetch("/checkout/success");
+    placeOrder({
       ...contact,
       delivery,
       payment: paymentSummary(payment),
       items: lines.map((l) => ({ slug: l.slug, color: l.color.name, size: l.size, quantity: l.quantity })),
-    }).catch(() => ({ ok: false as const, error: "We could not reach the store." }));
-    Promise.all([request, minimum]).then(([res]) => {
-      if (!res.ok) return setProgress({ status: "error", message: res.error });
-      setPlaced({ orderNumber: res.orderNumber, demo: res.demo });
-      setProgress({ status: "done" });
-    });
+    })
+      .catch(() => ({ ok: false as const, error: "We could not reach the store." }))
+      .then((res) => {
+        if (!res.ok) return setProgress({ status: "error", message: res.error });
+        setPlaced({ orderNumber: res.orderNumber, demo: res.demo });
+        setProgress({ status: "done" });
+      });
   };
 
   const finished = useCallback(() => {

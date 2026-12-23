@@ -38,8 +38,14 @@ export function OrderConfirmed() {
         Your order is confirmed. We will write to you as soon as it leaves the atelier.
         {demo && <span className="mt-3 block text-[12px]">Demo order: connect Supabase to save real orders.</span>}
       </motion.p>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-        <Link href="/collections" className="btn btn-outline mt-12">
+      <motion.div className="mx-auto mt-12 flex max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
+        {/* The new order opens there first, so its progress can be followed. Demo orders are not saved. */}
+        {!demo && (
+          <Link href="/account/orders" className="btn btn-solid">
+            View my orders
+          </Link>
+        )}
+        <Link href="/collections" className="btn btn-outline">
           Continue exploring
         </Link>
       </motion.div>

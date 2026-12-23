@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Status, useAction } from "../_components/client";
-import { moveOrder } from "./actions";
+import { completeOrder, markNotPaid, moveOrder } from "./actions";
 import { FLOW, type OrderStatus } from "./statuses";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -13,9 +13,23 @@ export type WorkflowProps = {
   status: OrderStatus;
   pickup: boolean;
   /** ISO times of each step, when known. */
-  at: { placed: string; paid?: string | null; shipped?: string | null; fulfilled?: string | null; cancelled?: string | null };
-  /** What to look for to confirm the payment. */
-  payment: { method: string | null; title: string; detail: string[]; due: string };
+  at: {
+    placed: string;
+    paid?: string | null;
+    shipped?: string | null;
+    fulfilled?: string | null;
+    cancelled?: string | null;
+    /** The customer confirmed it reached them. */
+    received?: string | null;
+    /** The store marked the payment not received; the customer is asked to pay again. */
+    paymentFailed?: string | null;
+  };
+  /** Whether the customer has confirmed (always so before the confirmation migration). */
+  received: boolean;
+  /** A guest order: no account to be asked from. */
+  guest: boolean;
+  /** What to look for to confirm the payment. `resubmitted`: when the customer paid again. */
+  payment: { method: string | null; title: string; detail: string[]; due: string; resubmitted?: string | null };
   customer: { name: string; phone?: string };
   destination?: { address: string; mapUrl?: string };
 };
@@ -25,18 +39,25 @@ const when = (iso?: string | null) =>
 
 /** The order's path, and the one action that moves it on. */
 export function OrderWorkflow(props: WorkflowProps) {
-  const { id, status, pickup, at } = props;
+  const { id, status, pickup, at, received } = props;
   const { pending, status: result, run } = useAction();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const cancelled = status === "cancelled";
-  const step = cancelled ? -1 : FLOW.indexOf(status as (typeof FLOW)[number]);
+  // Delivered, then completed once the customer confirms it reached them.
+  const completed = status === "fulfilled" && received;
+  const step = cancelled ? -1 : status === "fulfilled" ? 4 : FLOW.indexOf(status as (typeof FLOW)[number]);
+  const failed = status === "pending" && !!at.paymentFailed;
 
-  const labels = ["Placed", "Paid", pickup ? "Ready for pickup" : "Out for delivery", pickup ? "Collected" : "Delivered"];
-  const times = [at.placed, at.paid, at.shipped, at.fulfilled];
+  const labels = ["Placed", "Paid", pickup ? "Ready for pickup" : "Out for delivery", pickup ? "Collected" : "Delivered", "Completed"];
+  const times = [at.placed, at.paid, at.shipped, at.fulfilled, at.received];
 
   const move = (to: OrderStatus) => {
     setConfirmCancel(false);
     run(() => moveOrder(id, status, to));
+  };
+  const notPaid = () => {
+    setConfirmCancel(false);
+    run(() => markNotPaid(id, status));
   };
 
   return (
@@ -49,18 +70,18 @@ export function OrderWorkflow(props: WorkflowProps) {
             {pickup ? "Pickup in store" : "Home delivery"} · the customer sees every step on “My orders”.
           </p>
         </div>
-        <ol className="relative grid grid-cols-4">
-          <span className="absolute left-[12.5%] right-[12.5%] top-[13px] h-[2px] bg-line" aria-hidden>
+        <ol className="relative grid grid-cols-5">
+          <span className="absolute left-[10%] right-[10%] top-[13px] h-[2px] bg-line" aria-hidden>
             <motion.span
               className={`block h-full origin-left ${cancelled ? "bg-ink/25" : "bg-ink"}`}
               initial={false}
-              animate={{ scaleX: cancelled ? 0 : step / (FLOW.length - 1) }}
+              animate={{ scaleX: cancelled ? 0 : step / (labels.length - 1) }}
               transition={{ duration: 0.9, ease: EASE }}
             />
           </span>
           {labels.map((label, i) => {
-            const done = !cancelled && (i < step || (i === step && status === "fulfilled"));
-            const current = !cancelled && i === step && status !== "fulfilled";
+            const done = !cancelled && (i < step || (i === step && completed));
+            const current = !cancelled && i === step && !completed;
             return (
               <li key={label} className="relative flex flex-col items-center text-center">
                 <motion.span
@@ -84,7 +105,7 @@ export function OrderWorkflow(props: WorkflowProps) {
                     <span className="text-[11px] tabular-nums text-muted">{i + 1}</span>
                   )}
                 </motion.span>
-                <span className={`mt-3 text-[12px] font-medium ${done || current ? "text-ink" : "text-muted"}`}>{label}</span>
+                <span className={`mt-3 px-1 text-[11px] font-medium sm:text-[12px] ${done || current ? "text-ink" : "text-muted"}`}>{label}</span>
                 <span className="mt-0.5 min-h-4 text-[11px] text-muted">{done || current ? when(times[i]) : ""}</span>
               </li>
             );
@@ -103,14 +124,29 @@ export function OrderWorkflow(props: WorkflowProps) {
         >
           {status === "pending" && (
             <Stage
-              eyebrow="Step 1 of 3"
-              title="Confirm the payment"
-              text="Check that the money has arrived before anything leaves the store."
+              key={failed ? "failed" : "check"}
+              eyebrow={failed ? "Step 1 of 3 · not paid" : "Step 1 of 3"}
+              title={failed ? "Waiting for the customer to pay again" : "Confirm the payment"}
+              text={
+                failed
+                  ? props.guest
+                    ? `Marked not paid ${when(at.paymentFailed) ?? ""}. This was a guest order: call the customer to arrange payment. If the money turns up after all, confirm it below.`
+                    : `Marked not paid ${when(at.paymentFailed) ?? ""}. The customer has been asked to pay again: their new payment shows here as soon as they send it. If the money turns up after all, confirm it below.`
+                  : props.payment.resubmitted
+                    ? `The customer paid again ${when(props.payment.resubmitted) ?? ""}. Check that the money has arrived before anything leaves the store.`
+                    : "Check that the money has arrived before anything leaves the store."
+              }
               confirm={`I have checked: ${props.payment.due} has arrived.`}
               action="Mark as paid"
               pending={pending}
               onAction={() => move("paid")}
+              extra={failed ? null : <NotPaid pending={pending} onConfirm={notPaid} />}
             >
+              {props.payment.resubmitted && !failed && (
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#7aa7d6] bg-[#eef5fd] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#123e6b]">
+                  Paid again · new details
+                </p>
+              )}
               <Facts
                 rows={[
                   ["Method", props.payment.title],
@@ -136,8 +172,7 @@ export function OrderWorkflow(props: WorkflowProps) {
               action={pickup ? "Ready for pickup" : "Order to delivery"}
               pending={pending}
               onAction={() => move("shipped")}
-              onBack={() => move("pending")}
-              backLabel="Payment not received after all"
+              extra={<NotPaid pending={pending} onConfirm={notPaid} label="Payment not received after all" />}
             >
               <Facts
                 rows={[
@@ -179,14 +214,39 @@ export function OrderWorkflow(props: WorkflowProps) {
             </Stage>
           )}
 
+          {/* Its own presence: the customer's "yes" arrives live, and the seal should close in view. */}
           {status === "fulfilled" && (
-            <Final
-              title={pickup ? "Collected. All done." : "Delivered. All done."}
-              text={`Completed ${when(at.fulfilled) ?? ""}. The customer sees this order under “Completed”.`}
-              onBack={() => move("shipped")}
-              backLabel={pickup ? "Not collected after all" : "Not delivered after all"}
-              pending={pending}
-            />
+            <AnimatePresence mode="wait" initial={false}>
+              {completed ? (
+                <Final
+                  key="completed"
+                  title="Completed. All done."
+                  text={
+                    at.received
+                      ? `${pickup ? "Collected" : "Delivered"} ${when(at.fulfilled) ?? ""}; ${props.guest ? "completed" : "the customer confirmed they received it"} ${when(at.received) ?? ""}. They see it under “Completed”.`
+                      : `${pickup ? "Collected" : "Delivered"} ${when(at.fulfilled) ?? ""}. The customer sees this order under “Completed”.`
+                  }
+                  onBack={() => move("shipped")}
+                  backLabel={pickup ? "Not collected after all" : "Not delivered after all"}
+                  pending={pending}
+                />
+              ) : (
+                <Final
+                  key="waiting"
+                  waiting
+                  title="Waiting for the customer"
+                  text={`${pickup ? "Collected" : "Delivered"} ${when(at.fulfilled) ?? ""}. The customer is asked on “My orders” whether it reached them; their “yes” completes the order.`}
+                  onBack={() => move("shipped")}
+                  backLabel={pickup ? "Not collected after all" : "Not delivered after all"}
+                  pending={pending}
+                  extra={
+                    <button type="button" onClick={() => run(() => completeOrder(id))} disabled={pending} className="text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline">
+                      They confirmed another way: complete it
+                    </button>
+                  }
+                />
+              )}
+            </AnimatePresence>
           )}
 
           {status === "cancelled" && (
@@ -267,6 +327,7 @@ function Stage({
   onAction,
   onBack,
   backLabel,
+  extra,
   children,
 }: {
   eyebrow: string;
@@ -278,6 +339,8 @@ function Stage({
   onAction: () => void;
   onBack?: () => void;
   backLabel?: string;
+  /** Another action beside the main one, such as NotPaid. */
+  extra?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [checked, setChecked] = useState(false);
@@ -327,6 +390,7 @@ function Stage({
               {backLabel}
             </button>
           )}
+          {extra}
         </div>
       </div>
       <div className="bg-mist p-5 md:p-6">{children}</div>
@@ -365,6 +429,8 @@ function Final({
   backLabel,
   pending,
   cancelled = false,
+  waiting = false,
+  extra,
 }: {
   title: string;
   text: string;
@@ -372,11 +438,14 @@ function Final({
   backLabel: string;
   pending: boolean;
   cancelled?: boolean;
+  /** Done on our side, waiting on the customer: an open ring with a clock. */
+  waiting?: boolean;
+  extra?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-6 px-5 py-8 md:px-8">
       <motion.span
-        className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${cancelled ? "bg-mist text-muted" : "bg-ink text-paper"}`}
+        className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${cancelled ? "bg-mist text-muted" : waiting ? "border-2 border-ink text-ink" : "bg-ink text-paper"}`}
         initial={{ scale: 0.5, rotate: -20 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ duration: 0.7, ease: EASE }}
@@ -385,6 +454,21 @@ function Final({
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
             <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
           </svg>
+        ) : waiting ? (
+          <>
+            <span className="absolute inset-0 animate-ping rounded-full border border-ink/20" aria-hidden />
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <circle cx="12" cy="12" r="8" />
+              <motion.path
+                d="M12 7.5V12l3 2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ transformOrigin: "12px 12px" }}
+                animate={{ rotate: [0, 360] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              />
+            </svg>
+          </>
         ) : (
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <motion.path d="M5 12.5 10 17.5 19 7" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.3, ease: EASE }} />
@@ -395,9 +479,45 @@ function Final({
         <h3 className="font-serif text-[clamp(1.9rem,3vw,2.6rem)] leading-none">{title}</h3>
         <p className="mt-2 text-[13px] text-muted">{text}</p>
       </div>
-      <button type="button" onClick={onBack} disabled={pending} className="text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline">
-        {backLabel}
-      </button>
+      <div className="flex flex-col items-start gap-2 sm:items-end">
+        {extra}
+        <button type="button" onClick={onBack} disabled={pending} className="text-[12px] text-muted underline-offset-4 hover:text-ink hover:underline">
+          {backLabel}
+        </button>
+      </div>
     </div>
+  );
+}
+
+/** "Not paid": asks once, then sends the order back to the customer to pay again. */
+function NotPaid({ pending, onConfirm, label = "Not paid" }: { pending: boolean; onConfirm: () => void; label?: string }) {
+  const [sure, setSure] = useState(false);
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {sure ? (
+        <motion.span key="sure" className="flex flex-wrap items-center gap-3" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}>
+          <span className="text-[12px] text-muted">The money has not arrived? The customer will be asked to pay again.</span>
+          <button type="button" className="a-btn a-btn-ghost" onClick={() => setSure(false)} disabled={pending}>
+            Keep it
+          </button>
+          <button type="button" className="a-btn a-btn-danger" onClick={onConfirm} disabled={pending}>
+            {pending ? "Saving…" : "Yes, not paid"}
+          </button>
+        </motion.span>
+      ) : (
+        <motion.button
+          key="ask"
+          type="button"
+          onClick={() => setSure(true)}
+          disabled={pending}
+          className="a-btn a-btn-ghost border-[#e5a29b] text-[#8a1c12] hover:border-[#8a1c12]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          {label}
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
 }

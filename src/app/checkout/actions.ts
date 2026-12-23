@@ -1,5 +1,7 @@
 "use server";
 
+import { announceOrder } from "@/lib/order-broadcast";
+import { ADMIN_CHANNEL, isMissingMigration } from "@/lib/order-updates";
 import { createClient } from "@/lib/supabase/server";
 
 export type DeliveryMode = "delivery" | "pickup";
@@ -69,11 +71,14 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   let email = text(input.email, 120).toLowerCase();
   let name = text(input.name, 120);
   if (supabase) {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user?.email) {
-      email = user.email;
-      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-      name = profile?.full_name || (user.user_metadata?.full_name as string | undefined) || name || email.split("@")[0];
+    // Read from the signed session token, verified here: no round trip to the auth server,
+    // which keeps "Pay" quick. place_order() itself charges to auth.uid() from the same token.
+    const { data: auth } = await supabase.auth.getClaims();
+    const claims = auth?.claims;
+    if (claims?.email) {
+      email = claims.email;
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", claims.sub).maybeSingle();
+      name = profile?.full_name || (claims.user_metadata?.full_name as string | undefined) || name || email.split("@")[0];
     }
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Enter a valid email." };
@@ -108,4 +113,31 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     return { ok: false, error: "We could not place the order. Please try again." };
   }
   return { ok: true, orderNumber: String(data[0].order_number), demo: false };
+}
+
+export type RetryResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Pays again for an order the store marked not paid. The new payment goes to the store
+ * to check, as at checkout; the amount stays the order's total (retry_order_payment()
+ * takes no price from here, and only accepts the customer's own order).
+ */
+export async function retryPayment(orderId: string, payment: CheckoutInput["payment"]): Promise<RetryResult> {
+  if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return { ok: false, error: "We could not find that order." };
+  const clean = cleanPayment(payment);
+  if (!clean) return { ok: false, error: "Choose how you would like to pay." };
+  if (clean.phone && !ET_PHONE.test(clean.phone.replace(/[\s-]/g, ""))) return { ok: false, error: "Enter the phone number you pay from, e.g. 09 12 34 56 78." };
+
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "The store is not connected yet." };
+  const { error } = await supabase.rpc("retry_order_payment", { p_order: orderId, p_payment: clean });
+  if (error) {
+    console.error("[checkout] pay again:", error.code, error.message);
+    if (isMissingMigration(error)) return { ok: false, error: "Paying again is not switched on yet. Please call us to pay." };
+    if (error.code === "P0002") return { ok: false, error: "This order is not waiting for a payment any more." };
+    if (error.code === "42501") return { ok: false, error: "Please sign in again, then pay." };
+    return { ok: false, error: "We could not send your payment. Please try again." };
+  }
+  await announceOrder(ADMIN_CHANNEL, orderId);
+  return { ok: true };
 }
