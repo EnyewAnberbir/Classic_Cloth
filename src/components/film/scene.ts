@@ -1,5 +1,8 @@
 import * as THREE from "three";
+import { Font, type FontData } from "three/addons/loaders/FontLoader.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { GREET, type Span } from "./greeting";
+import signFont from "./sign-font.json";
 
 /*
  * "The Approach": a small real-time film. A figure in the Stone Quiet look walks
@@ -15,9 +18,21 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 
 export type FilmOptions = { quality: "high" | "low" };
 
+/** A box on the screen, in fractions of the canvas (0 → 1 from the top left). */
+export type ScreenBox = { left: number; top: number; width: number; height: number };
+
 export type Film = {
-  /** Draws one frame. `time` (seconds) only feeds the faint handheld breath. */
-  frame: (progress: number, entry: number, time: number) => void;
+  /**
+   * Draws one frame. `time` (seconds) only feeds the faint handheld breath; `greet` is how many
+   * seconds into the figure's opening greeting we are (0 before it starts; see ./greeting).
+   */
+  frame: (progress: number, entry: number, time: number, greet: number) => void;
+  /** Where the doorway sits on the screen in the frame last drawn, so titles can be laid on it. */
+  door: () => ScreenBox;
+  /** Just above the figure's head on the screen, in the frame last drawn: where it speaks. */
+  head: () => { x: number; y: number };
+  /** The frame as it stands, copied onto a plain canvas that outlives the renderer. */
+  snapshot: () => HTMLCanvasElement;
   resize: (width: number, height: number) => void;
   dispose: () => void;
 };
@@ -37,10 +52,16 @@ const ease = (a: number, b: number, x: number) => {
 const DOOR_Z = -35; // the front face of the house
 const STOP_Z = -31.6; // where the figure comes to rest, at the foot of the entrance steps
 const ENTER_WALK = 7; // how far the figure walks on, through the door, once the reader enters
+const DOOR_OPEN = 1.5; // how far the door swings in on its hinges, in radians (about 86°)
+const LATCH = 0.05; // the first small give of the door as the latch releases, in radians
 const STRIDE = 1.56; // one full gait cycle (two steps) at full pace, in metres
 const WALK_FROM = 0.07;
 const PLINTH_Z = DOOR_Z + 2; // the front edge of the plinth the house stands on
 const PLINTH_H = 0.45;
+// The name on the roof. sign-font.json holds only these glyphs: regenerate it to change the words.
+const SIGN_TEXT = "Ethio Classic";
+const SIGN_X = 3; // centre of the sign along the roof, framed for the opening shot
+const SIGN_X_PORTRAIT = 1.8;
 const WALK_TO = 0.8;
 
 /** Pace through the film: 0 standing, 1 full walking pace. */
@@ -418,6 +439,7 @@ function pose(rig: Rig, phase: number, w: number, look: number, breath: number) 
     rig.shoulder[i].rotation.x = -0.34 * w * sl + 0.02;
     rig.shoulder[i].rotation.z = (i === 0 ? -1 : 1) * 0.045;
     rig.elbow[i].rotation.x = 0.18 + w * 0.2 * Math.max(0, -sl) + (1 - w) * 0.05;
+    rig.elbow[i].rotation.z = 0;
   }
 
   // The body rises over the planted leg twice a cycle and the hips turn with the lead leg.
@@ -430,6 +452,36 @@ function pose(rig: Rig, phase: number, w: number, look: number, breath: number) 
   rig.chest.rotation.z = -rig.pelvis.rotation.z * 0.8;
   rig.head.rotation.y = -rig.chest.rotation.y * 0.6 - rig.pelvis.rotation.y * 0.6;
   rig.head.rotation.x = 0.04 * w - look * 0.16;
+  rig.head.rotation.z = 0;
+}
+
+/** Rises over the first `rise` seconds of a span and falls over its last, 0 outside it. */
+const within = ([a, b]: Span, t: number, rise: number) => ease(a, a + rise, t) * (1 - ease(b - rise, b, t));
+
+/**
+ * The greeting's gestures, laid over the standing pose: `t` seconds into it, `k` how much of it to
+ * show. The right hand (the watch is on the left) goes up and waves, then is held out to the
+ * reader and curls them on.
+ */
+function gesture(rig: Rig, t: number, k: number) {
+  const wave = within(GREET.wave, t, 0.45) * k;
+  const beckon = within(GREET.beckon, t, 0.4) * k;
+  if (!wave && !beckon) return;
+  const shoulder = rig.shoulder[1];
+  const elbow = rig.elbow[1];
+  // Waving: the upper arm raised out to the side, the forearm upright, swaying from the elbow.
+  const RAISE = 1.95;
+  const sway = Math.sin((t - GREET.wave[0]) * Math.PI * 2 * 1.7) * 0.38;
+  // Beckoning: the arm held out towards the reader, the forearm curling up and back, twice over.
+  const curl = 0.5 - 0.5 * Math.cos((t - GREET.beckon[0] - 0.35) * Math.PI * 2 * 1.4);
+  shoulder.rotation.x = lerp(lerp(shoulder.rotation.x, 0.3, wave), 0.95, beckon);
+  shoulder.rotation.z = lerp(lerp(shoulder.rotation.z, RAISE, wave), 0.3, beckon);
+  elbow.rotation.x = lerp(lerp(elbow.rotation.x, 0.1, wave), 0.45 + 0.95 * curl, beckon);
+  elbow.rotation.z = lerp(0, Math.PI - RAISE + sway, wave);
+  // A friendly tilt of the head while waving, a small nod with each curl.
+  rig.head.rotation.z = 0.1 * wave;
+  rig.head.rotation.x += 0.08 * curl * beckon;
+  rig.chest.rotation.x -= 0.03 * curl * beckon;
 }
 
 /* ──────────────────────────── the world ──────────────────────────── */
@@ -664,10 +716,10 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   ic.rotation.x = Math.PI / 2;
   ic.position.set(0, FLOOR + GH - 0.02, pavZ);
   house.add(ic);
-  // A few interior partitions and plinths read as shadows through the glass.
+  // Two interior partitions read as shadows through the glass, and leave the gallery's floor clear
+  // for the welcome as the camera follows the figure in.
   house.add(box(0.25, GH - 0.4, 4, concreteDark, -4.8, FLOOR + (GH - 0.4) / 2, pavZ - 1));
   house.add(box(0.25, GH - 0.4, 3, concreteDark, 5.2, FLOOR + (GH - 0.4) / 2, pavZ + 1.5));
-  house.add(box(1.2, 0.9, 1.2, concrete, 3, FLOOR + 0.45, pavZ - 2.5));
   // Floor inside, bright so the doorway reads as light.
   const interiorFloor = glow(1.1);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(pavW - 0.4, pavD - 0.6), interiorFloor);
@@ -700,7 +752,66 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   // Pilotis under the cantilever.
   for (const x of [14, 18]) house.add(box(0.28, GH + 0.3, 0.28, steel, x, FLOOR + (GH + 0.3) / 2, DOOR_Z + 0.2));
 
-  /* The door: a tall black-oak pivot, its pivot set a third of the way in. */
+  /*
+   * The name on the roof: "Ethio Classic" in raised letters on a slim steel rail, as a house wears
+   * its name. The face is the wordmark's, Instrument Serif (SIL Open Font License 1.1), cut down to
+   * these glyphs in sign-font.json. Black faces; brass returns that catch the low sun.
+   */
+  const SIGN_SIZE = 2.2; // the em in metres: capitals stand about 1.6 m
+  const SIGN_TRACK = 0.12; // em between letters, after the wordmark's open spacing
+  const signFace = new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.32, metalness: 0.55 });
+  const signEdge = new THREE.MeshStandardMaterial({ color: "#b08a52", roughness: 0.3, metalness: 1 });
+  const sign = new THREE.Group();
+  sign.position.set(SIGN_X, upY + UH / 2 + 0.18, pavZ + 0.4 + (pavD + 3) / 2 - 0.6);
+  house.add(sign);
+  const font = new Font(signFont as FontData);
+  const em = SIGN_SIZE / font.data.resolution;
+  const letters = new THREE.Group();
+  let pen = 0;
+  for (const ch of SIGN_TEXT) {
+    const shapes = font.generateShapes(ch, SIGN_SIZE);
+    if (shapes.length) {
+      const geo = new THREE.ExtrudeGeometry(shapes, {
+        depth: 0.24,
+        curveSegments: 6,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.012,
+        bevelSegments: 2,
+      });
+      // Material groups: 0 for the faces, 1 for the returns and bevels.
+      // No shadows from the sign: the low sun behind the house would throw the words, mirrored and
+      // twenty metres long, across the terrace below.
+      const letter = new THREE.Mesh(geo, [signFace, signEdge]);
+      letter.position.x = pen;
+      letters.add(letter);
+    }
+    pen += (font.data.glyphs[ch]?.ha ?? 0) * em + SIGN_TRACK * SIGN_SIZE;
+  }
+  const signW = pen - SIGN_TRACK * SIGN_SIZE;
+  // The letters sit on a rail, their depth straddling it; the rail rides on posts whose height
+  // resize() sets (`lift`), with feet braced back across the roof.
+  const signTop = new THREE.Group();
+  letters.position.set(-signW / 2, 0, -0.13);
+  signTop.add(letters, box(signW + 0.4, 0.07, 0.1, steel, 0, -0.035, 0, false));
+  const signPosts = new THREE.Group();
+  sign.add(signTop, signPosts);
+  const posts = Math.round(signW / 1.8);
+  for (let i = 0; i <= posts; i++) {
+    const x = -signW / 2 - 0.1 + ((signW + 0.2) * i) / posts;
+    signPosts.add(box(0.06, 1, 0.06, steel, x, 0.5, 0, false));
+    sign.add(box(0.05, 0.04, 0.7, steel, x, 0.02, -0.3, false));
+  }
+  const lift = (height: number) => {
+    signTop.position.y = height;
+    signPosts.scale.y = height - 0.07;
+  };
+  lift(0.4);
+
+  /*
+   * The door: a tall black-oak leaf hung on the left jamb. It opens inwards, as a front door
+   * does, swinging away from the reader to show the lit gallery behind it.
+   */
   const DOOR_W = 2.3;
   const DOOR_H = GH - 0.2;
   const doorFrame = new THREE.Group();
@@ -709,22 +820,19 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   doorFrame.add(box(bay, 0.2, 0.3, steel, 0, GH - 0.1, -0.05));
   doorFrame.add(box(0.25, GH, 0.3, steel, -bay / 2 + 0.125, GH / 2, -0.05));
   doorFrame.add(box(0.25, GH, 0.3, steel, bay / 2 - 0.125, GH / 2, -0.05));
-  const pivot = new THREE.Group();
-  pivot.position.set(-DOOR_W / 2 + DOOR_W * 0.33, 0, -0.04);
-  doorFrame.add(pivot);
+  const hinge = new THREE.Group();
+  hinge.position.set(-DOOR_W / 2, 0, -0.04);
+  doorFrame.add(hinge);
   woodMap.repeat.set(1, 1);
-  const door = box(DOOR_W, DOOR_H, 0.09, wood, DOOR_W / 2 - DOOR_W * 0.33, DOOR_H / 2, 0);
-  pivot.add(door);
-  const pull = box(0.035, 1.3, 0.05, steel, DOOR_W * 0.67 - 0.24, 1.05, 0.07);
-  pivot.add(pull);
-  // Light leaking under and around the closed door.
+  const door = box(DOOR_W, DOOR_H, 0.09, wood, DOOR_W / 2, DOOR_H / 2, 0);
+  hinge.add(door);
+  // A long steel pull on the outside, by the leading edge.
+  const pull = box(0.035, 1.3, 0.05, steel, DOOR_W - 0.24, 1.05, 0.07);
+  hinge.add(pull);
+  // Light leaking under the closed door, and through the gap on its latch side.
   const doorSeam = glow(1.6);
   doorFrame.add(box(DOOR_W, 0.02, 0.02, doorSeam, 0, 0.01, 0.03, false));
-  // A wall of light behind the door, seen once it swings.
-  const doorway = glow(1.4);
-  const dw = new THREE.Mesh(new THREE.PlaneGeometry(bay - 0.5, GH - 0.2), doorway);
-  dw.position.set(0, GH / 2 - 0.1, -0.6);
-  doorFrame.add(dw);
+  doorFrame.add(box(0.02, DOOR_H, 0.02, doorSeam, bay / 2 - 0.26, DOOR_H / 2, -0.14, false));
   // Light that spills out onto the terrace and the figure as the door opens.
   const spill = new THREE.SpotLight("#fffaf2", 0, 30, 0.75, 0.6, 1.2);
   spill.position.set(0, FLOOR + 2.6, DOOR_Z - 1.2);
@@ -790,37 +898,53 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   const enterPos = new THREE.Vector3();
   const enterAt = new THREE.Vector3();
 
-  const frame = (p: number, entry: number, time: number) => {
+  const frame = (p: number, entry: number, time: number, greet: number) => {
     // Where the figure is and how it is moving.
     const dist = sample(distTable, p);
-    // Entering, the figure walks on up the steps and through the door.
-    const on = ease(0.12, 0.95, entry) * ENTER_WALK;
-    const phase = sample(phaseTable, p) + (on / STRIDE) * Math.PI * 2;
-    const w = Math.max(pace(p), ease(0.08, 0.3, entry) * (1 - ease(0.85, 1, entry)));
+    // Entering, the figure waits for the door to start opening, then walks up the steps and in.
+    const on = ease(0.2, 0.97, entry) * ENTER_WALK;
     const rest = -dist; // where the figure stands on the causeway
     const mz = rest - on;
+    shotAt(p, rest, tmp);
+
+    // The greeting gives way the moment the reader scrolls: the figure turns back to the house.
+    const k = greet > 0 && greet < GREET.end ? 1 - ease(0.004, 0.05, p) : 0;
+    // Round to face the camera (not quite square on, so the raised arm reads), and back again.
+    const face = 0.9 * Math.atan2(-tmp.pos.x, -(tmp.pos.z - mz));
+    const round = k && ease(GREET.turn[0], GREET.turn[1], greet) * (1 - ease(GREET.back[0], GREET.back[1], greet));
+    rig.root.rotation.y = face * round * k;
+    // A few small steps on the spot while it turns.
+    const stepping = k && 0.22 * k * (within(GREET.turn, greet, 0.15) + within(GREET.back, greet, 0.15));
+
+    const phase = sample(phaseTable, p) + (on / STRIDE) * Math.PI * 2 + (k ? greet * Math.PI * 3.2 : 0);
+    const w = Math.max(pace(p), ease(0.15, 0.34, entry) * (1 - ease(0.88, 1, entry)), stepping);
     rig.root.position.z = mz;
     rig.root.position.y = PLINTH_H * ease(PLINTH_Z + 1.25, PLINTH_Z - 0.1, mz);
     const look = ease(0.78, 0.9, p);
     pose(rig, phase, w, look, Math.sin(time * 1.4));
+    if (k) gesture(rig, greet, k);
 
     // Lanterns wake a few paces ahead of the figure.
     for (const l of lanterns) l.mat.emissiveIntensity = 2.4 * ease(0, 1, (l.z + 7 - mz) / 3);
     // The house comes alive on arrival: soffit first, then the interior.
     const arrive = ease(0.68, 0.9, p);
     const wake = [ease(0.68, 0.8, p), ease(0.72, 0.86, p), ease(0.76, 0.9, p)];
+    // Entering, the light swells as the door opens, then settles once inside, as eyes adjust,
+    // so the gallery reads as a room rather than a white glare.
+    const swell = 1 + ease(0.04, 0.45, entry) * 1.2 - ease(0.55, 0.9, entry) * 1.5;
     lit.forEach((l, i) => {
-      l.mat.emissiveIntensity = l.peak * (0.18 + 0.82 * wake[i % 3]) * (1 + entry * 1.6);
+      l.mat.emissiveIntensity = l.peak * (0.18 + 0.82 * wake[i % 3]) * swell;
     });
 
-    // The door swings; light spills out and the camera passes through.
-    const open = ease(0, 0.42, entry);
-    pivot.rotation.y = -1.38 * open;
+    // The door: the latch gives, then the leaf swings in on its hinges and settles against the
+    // jamb, the gallery's light pouring out through the widening gap.
+    const swing = ease(0.03, 0.1, entry) * LATCH + ease(0.08, 0.52, entry) * (DOOR_OPEN - LATCH);
+    hinge.rotation.y = swing;
+    const open = swing / DOOR_OPEN;
     spill.intensity = 120 * open + 6 * arrive;
 
-    shotAt(p, rest, tmp);
-    // Follow the figure in: from the arrival frame to just behind it, through the doorway.
-    const push = ease(0.15, 1, entry);
+    // Hold on the door while it opens, then follow the figure in, through the doorway.
+    const push = ease(0.24, 1, entry);
     enterPos.set(0.3, 1.68 + rig.root.position.y, mz + 2.6);
     enterAt.set(0, 1.75, mz - 10);
     tmp.pos.lerp(enterPos, push);
@@ -841,13 +965,53 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
     const focusZ = lerp(mz - 4, DOOR_Z, ease(0.4, 0.9, p));
     sun.target.position.set(0, 0, focusZ);
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 60);
-    renderer.toneMappingExposure = 0.95 + ease(0.3, 1, entry) * 0.9;
+    renderer.toneMappingExposure = 0.95 + ease(0.2, 0.5, entry) * 0.25 - ease(0.55, 0.95, entry) * 0.35;
 
     renderer.render(scene, camera);
   };
 
+  // The open bay between the door frame's posts, from the step up to the lintel.
+  const bayHalf = bay / 2 - 0.25;
+  const bayCorners = [
+    [-bayHalf, FLOOR],
+    [bayHalf, FLOOR],
+    [-bayHalf, FLOOR + GH - 0.2],
+    [bayHalf, FLOOR + GH - 0.2],
+  ];
+  const projected = new THREE.Vector3();
+  const doorOnScreen = (): ScreenBox => {
+    let l = Infinity;
+    let r = -Infinity;
+    let t = Infinity;
+    let b = -Infinity;
+    for (const [x, y] of bayCorners) {
+      projected.set(x, y, DOOR_Z).project(camera);
+      const sx = (projected.x + 1) / 2;
+      const sy = (1 - projected.y) / 2;
+      l = Math.min(l, sx);
+      r = Math.max(r, sx);
+      t = Math.min(t, sy);
+      b = Math.max(b, sy);
+    }
+    return { left: l, top: t, width: r - l, height: b - t };
+  };
+
+  const crown = new THREE.Vector3();
+  const headOnScreen = () => {
+    rig.head.getWorldPosition(crown);
+    crown.y += 0.26;
+    crown.project(camera);
+    return { x: (crown.x + 1) / 2, y: (1 - crown.y) / 2 };
+  };
+
   const resize = (width: number, height: number) => {
     aspect = width / Math.max(1, height);
+    // A phone's narrow frame sees less of the roof: a smaller sign, nearer the middle of it, and
+    // standing taller so its foot clears the top of the frame while the reader waits at the door.
+    const portrait = aspect < 0.9;
+    sign.scale.setScalar(portrait ? 0.8 : 1);
+    sign.position.x = portrait ? SIGN_X_PORTRAIT : SIGN_X;
+    lift(portrait ? 0.9 : 0.4);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
@@ -870,7 +1034,18 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   // The lit set (with its reflections) and the figure need their own shader variants.
   await renderer.compileAsync(scene, camera);
 
-  return { frame, resize, dispose };
+  // Drawn and copied in one go: the WebGL buffer is only readable in the task that rendered it.
+  const snapshot = () => {
+    renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const copy = document.createElement("canvas");
+    copy.width = src.width;
+    copy.height = src.height;
+    copy.getContext("2d")?.drawImage(src, 0, 0);
+    return copy;
+  };
+
+  return { frame, door: doorOnScreen, head: headOnScreen, snapshot, resize, dispose };
 }
 
 /** True when the browser can give us a WebGL context at all. */

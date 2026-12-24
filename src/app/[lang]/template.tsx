@@ -6,7 +6,8 @@ import { passage } from "@/components/film/passage";
 
 /**
  * Runs on every navigation: a quick black veil lifts, and the page settles in beneath it.
- * Arriving from the film, the page instead rises out of the white light of the doorway.
+ * Arriving from the film there is no veil: the film's last frame is still held over the window
+ * (see passage.ts), and the showroom fades it away itself once its rooms are on screen.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const [fromFilm] = useState(() => passage.active);
@@ -16,15 +17,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {fromFilm ? (
-        <motion.div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 z-[86] bg-paper"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: 1.6, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-        />
-      ) : (
+      {!fromFilm && (
         <motion.div
           aria-hidden
           className="pointer-events-none fixed inset-0 z-[85] origin-top bg-ink"

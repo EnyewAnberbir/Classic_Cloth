@@ -21,6 +21,7 @@ import type { CategorySlug, ColorOption, Silhouette } from "@/lib/types";
 import { Price } from "@/components/product/price";
 import { cart } from "@/components/cart/cart-store";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { letGo } from "@/components/film/passage";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 /** Seconds each look takes to pass the front while the ring drifts on its own. */
@@ -60,6 +61,14 @@ export function Showroom({
   const [wipe, setWipe] = useState(0);
   const slots = useRef<Record<string, HTMLDivElement | null>>({});
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  // Arriving through the film's door: once this room has painted, let the film's last frame go.
+  useEffect(() => {
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => letGo());
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const room = useMemo(() => looks.filter((l) => l.category === category), [looks, category]);
   const collection = rooms.find((c) => c.slug === category) ?? rooms[0] ?? COLLECTIONS[0];

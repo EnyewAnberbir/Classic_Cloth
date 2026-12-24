@@ -49,6 +49,7 @@ export function Cursor() {
   return (
     <motion.div
       aria-hidden
+      data-cursor-dot
       className="pointer-events-none fixed left-0 top-0 z-[100] hidden items-center [@media(hover:hover)_and_(pointer:fine)]:flex justify-center rounded-full bg-white text-[9px] font-medium uppercase tracking-[0.25em] text-black mix-blend-difference"
       style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
       animate={{ width: size, height: size, scale: down ? 0.8 : 1 }}

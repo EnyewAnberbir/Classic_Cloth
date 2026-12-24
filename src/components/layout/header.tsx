@@ -52,8 +52,9 @@ export function Header() {
     document.documentElement.style.setProperty("--header-offset", hidden ? "0px" : "var(--header-h)");
   }, [hidden]);
 
-  // The admin dashboard has its own navigation.
-  if (pathname.startsWith("/admin")) return null;
+  // The admin dashboard has its own navigation. The home page is the film alone: the house wears
+  // the name on its roof, and the header waits in the showroom beyond the door.
+  if (pathname.startsWith("/admin") || pathname === "/") return null;
 
   return (
     <>

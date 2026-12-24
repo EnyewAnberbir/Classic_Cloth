@@ -221,6 +221,14 @@ body {
   }
 }
 
+/* The custom cursor steps out of the picture while the reader goes through the film's door. */
+[data-cursor-dot] {
+  transition: opacity 0.4s ease;
+}
+html[data-passage] [data-cursor-dot] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -12,6 +12,12 @@ export function scrollToY(y: number, duration = 1.6) {
   else window.scrollTo({ top: y, behavior: "smooth" });
 }
 
+/** Puts the page at `y` at once, keeping Lenis in step: for driving a scroll frame by frame. */
+export function jumpToY(y: number) {
+  if (current) current.scrollTo(y, { immediate: true });
+  else window.scrollTo(0, y);
+}
+
 /** Holds the page still (for a transition) or lets it go again. */
 export function lockScroll(locked: boolean) {
   document.documentElement.style.overflow = locked ? "hidden" : "";
