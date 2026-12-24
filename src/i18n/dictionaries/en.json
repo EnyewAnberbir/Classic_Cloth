@@ -1,0 +1,621 @@
+{
+  "common": {
+    "close": "Close",
+    "pieces_one": "{count} piece",
+    "pieces_other": "{count} pieces",
+    "colour": "Colour",
+    "size": "Size",
+    "chooseSize": "Please choose a size",
+    "selectSize": "Select",
+    "addedToBag": "Added to bag",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "complimentary": "Complimentary",
+    "total": "Total",
+    "pickupInStore": "Pickup in store",
+    "homeDelivery": "Home delivery",
+    "discoverCollection": "Discover the collection",
+    "orderNumber": "Order № {number}",
+    "fullName": "Full name",
+    "email": "Email"
+  },
+  "header": {
+    "nav": {
+      "showroom": "Showroom",
+      "collections": "Collections",
+      "account": "Account",
+      "bag": "Bag",
+      "mobileLabel": "Mobile"
+    },
+    "menu": {
+      "openLabel": "Open menu",
+      "closeLabel": "Close menu",
+      "menu": "Menu"
+    },
+    "home": {
+      "label": "{brand} home"
+    },
+    "bag": {
+      "openLabel_one": "Open bag, {count} item",
+      "openLabel_other": "Open bag, {count} items"
+    },
+    "language": {
+      "label": "Language",
+      "current": "Language: {language}"
+    }
+  },
+  "footer": {
+    "nav": {
+      "label": "Footer"
+    }
+  },
+  "accountMenu": {
+    "trigger": {
+      "label": "Account menu",
+      "labelSignedIn": "Account menu, signed in"
+    },
+    "panel": {
+      "loading": "Loading…",
+      "signedInAs": "Signed in as <email>{email}</email>",
+      "myAccount": "My account",
+      "myOrders": "My orders",
+      "dashboard": "Dashboard",
+      "signInPrompt": "Sign in to see your orders, or create an account.",
+      "signIn": "Sign in"
+    }
+  },
+  "film": {
+    "film": {
+      "sectionLabel": "The Approach, a short film",
+      "skip": "Skip to the door"
+    },
+    "door": {
+      "orPress": "or press",
+      "enterKey": "Enter"
+    },
+    "opening": {
+      "scrollDown": "Scroll down",
+      "playsItself": "or wait, the film plays by itself"
+    },
+    "timecode": {
+      "reel": "Reel 01"
+    },
+    "greeting": {
+      "welcome": "Welcome.",
+      "come": "Come, follow me."
+    },
+    "inside": {
+      "welcome": "Welcome"
+    }
+  },
+  "support": {
+    "supportLine": {
+      "needHelp": "Need help? Call us on <phone>{phone}</phone>"
+    },
+    "supportPopup": {
+      "dialogLabel": "Customer support",
+      "eyebrow": "We are here",
+      "title": "Call us for any support.",
+      "callNow": "Call now",
+      "openSupportLabel": "Customer support: call us",
+      "closeSupportLabel": "Close support",
+      "help": "Help"
+    }
+  },
+  "notFound": {
+    "page": {
+      "eyebrow": "Error 404",
+      "title": "Lost.",
+      "body": "This page has left the collection. Perhaps it was only ever a sample.",
+      "backToCollection": "Return to the collection"
+    }
+  },
+  "collections": {
+    "common": {
+      "collection": "Collection"
+    },
+    "collectionPage": {
+      "metaTitle": "{collection}'s collection",
+      "eyebrow": "The {collection} collection"
+    }
+  },
+  "product": {
+    "common": {
+      "new": "New",
+      "view": "View",
+      "addToBag": "Add to bag · {price}",
+      "productInColour": "{product} in {colour}"
+    },
+    "productPage": {
+      "metaTitleNotFound": "Not found",
+      "completeTheLook": "Complete the look",
+      "selectedForYou": "Selected for you"
+    },
+    "productDetail": {
+      "viewImage": "View image {number}",
+      "viewColour": "View {colour}",
+      "breadcrumbLabel": "Breadcrumb",
+      "newSeason": "New season",
+      "reducedOff": "Reduced · {amount} off",
+      "forThePair": "for the pair",
+      "sizeGuide": "Size guide",
+      "details": "Details",
+      "soldAsSet": "Sold as a set of two",
+      "singlePiece": "Single piece",
+      "compositionAndCare": "Composition and care",
+      "careInstructions": "{materials}. Dry clean or hand wash cold. Dry flat.",
+      "shippingAndReturns": "Shipping and returns"
+    },
+    "productCard": {
+      "reduced": "Reduced",
+      "addedSize": "Added · {size}",
+      "quickAdd": "Quick add",
+      "quickAddSize": "Quick add size {size}",
+      "showInColour": "Show in {colour}"
+    },
+    "productGrid": {
+      "sortLabel": "Sort",
+      "sortFeatured": "Featured",
+      "sortPriceLow": "Price, low",
+      "sortPriceHigh": "Price, high",
+      "everyone": "Everyone",
+      "categoryMen": "men",
+      "categoryWomen": "women",
+      "categoryCouple": "couple",
+      "typeAll": "All",
+      "typeKnit": "Knitwear",
+      "typeShirt": "Shirts",
+      "typePants": "Trousers",
+      "typeTee": "Tees",
+      "typeHoodie": "Hoodies",
+      "typeJacket": "Jackets",
+      "typeCoat": "Coats",
+      "typeDress": "Dresses",
+      "typeSkirt": "Skirts",
+      "typeTie": "Ties",
+      "typeWatch": "Watches",
+      "typeShoes": "Shoes",
+      "typeBag": "Bags",
+      "typeJewellery": "Jewellery",
+      "sortNew": "New"
+    },
+    "garmentRail": {
+      "title": "On the rail",
+      "hoverHint": "Hover a piece · Click to look closer",
+      "tapHint": "Tap a piece to look closer",
+      "lookCloser": "{product}, {price}. Look closer",
+      "adding": "Adding",
+      "viewProductPage": "View product page →"
+    }
+  },
+  "cart": {
+    "common": {
+      "remove": "Remove"
+    },
+    "cartPage": {
+      "title": "Your bag"
+    },
+    "cartView": {
+      "empty": "Nothing here yet.",
+      "summary": "Summary",
+      "shipping": "Shipping",
+      "proceedToCheckout": "Proceed to checkout",
+      "keepExploring": "Keep exploring"
+    },
+    "cartDrawer": {
+      "dialogLabel": "Shopping bag",
+      "title": "Bag <count>({count})</count>",
+      "closeBag": "Close bag",
+      "amountToFreeShipping": "<amount>{amount}</amount> from complimentary shipping",
+      "freeShipping": "Complimentary shipping on this order",
+      "empty": "Your bag is empty.",
+      "viewBag": "View bag",
+      "checkout": "Checkout"
+    },
+    "qty": {
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
+    }
+  },
+  "showroom": {
+    "showroom": {
+      "ariaLabel": "The showroom"
+    },
+    "rooms": {
+      "ariaLabel": "Collections"
+    },
+    "arrow": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "carousel": {
+      "roleDescription": "carousel",
+      "ariaLabel": "Looks, {number} of {total} in view",
+      "previousLook": "Previous look",
+      "nextLook": "Next look",
+      "lookLabel": "Look {number}, {name}",
+      "hint": "Drag to turn · Select to open",
+      "lookTone": "Look {number} · {tone}",
+      "viewLookPieces_one": "View the look · {count} piece",
+      "viewLookPieces_other": "View the look · {count} pieces",
+      "viewLook": "View the look"
+    },
+    "ringLook": {
+      "cursorView": "View look",
+      "cursorBringForward": "Bring forward",
+      "ariaOpen": "Open look {number}, {name}",
+      "ariaBringForward": "Bring forward look {number}, {name}",
+      "modelAlt": "Model wearing look {number}, {name}: {pieces}"
+    },
+    "lookDetail": {
+      "backToShowroom": "Back to showroom",
+      "modelAlt": "Model wearing look {number}"
+    },
+    "pieceGrid": {
+      "cursorInspect": "Inspect",
+      "inspect": "Inspect →"
+    },
+    "swatches": {
+      "ariaLabel": "{name} colours"
+    },
+    "pieceInspector": {
+      "allPieces": "← All pieces",
+      "cursorZoom": "Zoom",
+      "asStyled": "As styled",
+      "addToBag": "Add to bag",
+      "availableInBoutique": "Available in the boutique",
+      "composition": "Composition",
+      "fullDetails": "Full details →",
+      "alsoInThisLook": "Also in this look"
+    }
+  },
+  "checkout": {
+    "page": {
+      "title": "Checkout"
+    },
+    "form": {
+      "emptyTitle": "Nothing to check out yet.",
+      "stepPayment": "Payment",
+      "stepLabel": "0{number} — {step}",
+      "continueToPayment": "Continue to payment",
+      "payCard": "Checkout · Pay {amount}",
+      "payWithMethod": "Checkout · Pay {amount} with {method}",
+      "stepDelivery": "Delivery"
+    },
+    "orderSummary": {
+      "yourOrder": "Your order"
+    },
+    "deliverySummary": {
+      "collect": "Collect",
+      "deliverTo": "Deliver to",
+      "change": "Change"
+    },
+    "deliveryStep": {
+      "pinnedLocation": "A pinned location",
+      "orderingAsYou": "Ordering as you",
+      "signInPrompt": "Have an account? <signIn>Sign in</signIn> to skip this and follow the order.",
+      "howWouldYouLikeIt": "How would you like it?",
+      "courierPrice": "Courier · {price}",
+      "courierFree": "Courier · complimentary",
+      "buyInPerson": "Buy in person",
+      "pickupFree": "Pick up in store · free",
+      "findingYou": "Finding you…",
+      "useLocationAgain": "Use my current location again",
+      "useLocation": "Use my current location",
+      "searchPlaceholder": "Or search a place, e.g. Bole Medhanialem",
+      "searchLabel": "Search a place",
+      "search": "Search",
+      "locationDenied": "Location is blocked for this site. Allow it from the address bar, or search and tap the map instead.",
+      "locationUnavailable": "We could not get your location. Search a place, or tap the map where we should deliver.",
+      "tapToDropPin": "Tap the map to drop the pin",
+      "noPlaceFound": "No place found in Ethiopia. Try another name.",
+      "readingAddress": "Reading the address…",
+      "deliveringToPlace": "Delivering to {place}",
+      "deliveringToPin": "Delivering to the pinned location",
+      "dragPinHint": "Drag the pin to the exact door",
+      "area": "Area / sub-city",
+      "city": "City",
+      "details": "Destination details",
+      "detailsHint": "House number, building, floor, a landmark the courier can find.",
+      "phoneCourier": "Phone for the courier",
+      "collectFrom": "Collect it from",
+      "openInMaps": "Open in maps ↗",
+      "phonePickup": "Phone, to tell you it is ready"
+    },
+    "locationMap": {
+      "markerTitle": "Delivery destination",
+      "mapLabel": "Map: drag the pin to the delivery door"
+    },
+    "paymentStep": {
+      "methods": {
+        "card": "Credit or debit card",
+        "telebirr": "Telebirr",
+        "cbe": "CBE"
+      },
+      "howToPay": "How would you like to pay?",
+      "card": "Card",
+      "cardBrands": "Visa · Mastercard · Amex",
+      "telebirrSub": "Pay from your wallet",
+      "cbeSub": "CBE Birr or bank transfer",
+      "telebirrTitle": "Pay with Telebirr",
+      "telebirrStepPhone": "Enter the phone number of your Telebirr account.",
+      "telebirrStepApprove": "Approve the request for {amount} in the Telebirr app or with the USSD prompt.",
+      "walletStepConfirmed": "Your order is confirmed as soon as the payment arrives.",
+      "telebirrPhone": "Telebirr phone number",
+      "cbeOptionLabel": "CBE option",
+      "cbeBirr": "CBE Birr",
+      "cbeBirrSub": "Mobile wallet",
+      "bankTransfer": "Bank transfer",
+      "bankTransferSub": "CBE account or mobile banking",
+      "cbeBirrTitle": "Pay with CBE Birr",
+      "enterCbeBirrPhone": "Enter the phone number of your CBE Birr account.",
+      "cbeBirrStepConfirm": "Confirm the payment of {amount} with your CBE Birr PIN.",
+      "cbeBirrPhone": "CBE Birr phone number",
+      "testMode": "Test mode: payments are not processed yet. Placing the order saves it as pending.",
+      "cardNumber": "Card number",
+      "nameOnCard": "Name on card",
+      "expiry": "Expiry (MM/YY)",
+      "securityCode": "Security code",
+      "chargedInUsd": "Charged in US dollars",
+      "conversion": "{amount} at 1 USD = {rate} ETB",
+      "securedBy": "Secured by <brand>stripe</brand>. Card details are encrypted and never stored by us.",
+      "cardHolder": "Card holder",
+      "yourName": "Your name",
+      "expires": "Expires",
+      "expiryPlaceholder": "MM/YY",
+      "bank": "Bank",
+      "bankName": "Commercial Bank of Ethiopia",
+      "accountName": "Account name",
+      "accountNumber": "Account number",
+      "amount": "Amount",
+      "transferTitle": "Transfer from your CBE account",
+      "transferBody": "Send the amount below by CBE mobile banking or at a branch, with your order number as the reference. We ship once it arrives.",
+      "transactionReference": "Transaction reference (optional, if already paid)",
+      "phoneHint": "Ethiopian number, e.g. 0912 345 678 or +251 912 345 678"
+    },
+    "progress": {
+      "securingPayment": "Securing your payment",
+      "confirmingWith": "Confirming with {method}",
+      "reservingPieces": "Reserving your pieces",
+      "preparingCollection": "Preparing it for collection",
+      "bookingCourier": "Booking your courier",
+      "label": "Placing your order",
+      "confirmed": "Confirmed",
+      "notPlaced": "Not placed",
+      "working": "Your order is in progress",
+      "done": "It is yours.",
+      "failedTitle": "Something went wrong.",
+      "oneMoment": "One moment…",
+      "failedMessage": "{message} Nothing has been charged.",
+      "backToCheckout": "Back to checkout"
+    },
+    "payAgain": {
+      "title": "Pay again",
+      "nothingToPay": "Nothing to pay here.",
+      "alreadySent": "Your payment has been sent: the store is checking it now.",
+      "cancelled": "This order was cancelled.",
+      "alreadyPaid": "This order is paid. Follow it on My orders.",
+      "backToOrders": "← My orders",
+      "notReceived": "Order № {number}: payment not received · {date}",
+      "couldNotFindMethod": "The store could not find your {method} payment. Choose how to pay below: we check it and prepare your order as soon as the money arrives.",
+      "couldNotFind": "The store could not find your payment. Choose how to pay below: we check it and prepare your order as soon as the money arrives.",
+      "payCard": "Pay {amount}",
+      "payWithMethod": "Pay {amount} with {method}",
+      "progressLabel": "Paying again",
+      "progressSending": "Sending it to the store",
+      "progressWorking": "Your payment is on its way",
+      "progressFailed": "Not sent",
+      "progressDone": "Payment sent.",
+      "progressRetry": "Back to payment"
+    },
+    "success": {
+      "orderReceived": "Order received",
+      "thankYou": "Thank you.",
+      "confirmed": "Your order is confirmed. We will write to you as soon as it leaves the atelier.",
+      "continueExploring": "Continue exploring"
+    },
+    "common": {
+      "viewMyOrders": "View my orders"
+    },
+    "errors": {
+      "bagEmpty": "Your bag is empty.",
+      "phoneInvalid": "Enter a phone number we can call, e.g. 09 12 34 56 78.",
+      "locationMissing": "Set the delivery location: the area and the city.",
+      "emailInvalid": "Enter a valid email.",
+      "nameMissing": "Enter your full name.",
+      "placeFailed": "We could not place the order. Please try again.",
+      "orderNotFound": "We could not find that order.",
+      "choosePayment": "Choose how you would like to pay.",
+      "payPhoneInvalid": "Enter the phone number you pay from, e.g. 09 12 34 56 78.",
+      "storeNotConnected": "The store is not connected yet.",
+      "payAgainDisabled": "Paying again is not switched on yet. Please call us to pay.",
+      "notAwaitingPayment": "This order is not waiting for a payment any more.",
+      "signInAgain": "Please sign in again, then pay.",
+      "paymentSendFailed": "We could not send your payment. Please try again.",
+      "unreachable": "We could not reach the store.",
+      "locationNotSet": "Set the delivery location: use your current location, search, or tap the map.",
+      "areaCityMissing": "Fill in the area and the city.",
+      "cardNumber": "Check the card number.",
+      "cardName": "Enter the name on the card.",
+      "cardExpiryFormat": "Enter the expiry date as MM/YY.",
+      "cardExpired": "This card has expired.",
+      "cardCvc": "Enter the {digits}-digit security code.",
+      "telebirrPhone": "Enter the phone number of your Telebirr account, e.g. 09 12 34 56 78."
+    }
+  },
+  "account": {
+    "common": {
+      "numberShort": "№ {number}",
+      "noOrdersYet": "No orders yet.",
+      "paymentFailed": "Your payment did not go through.",
+      "payAgain": "Pay again",
+      "confirming": "Confirming…",
+      "yesCollected": "Yes, I collected it",
+      "yesReceived": "Yes, I received it"
+    },
+    "overview": {
+      "metaTitle": "Account",
+      "signedInAs": "Signed in as {email}",
+      "welcomeName": "Welcome, {name}.",
+      "welcomeBack": "Welcome back.",
+      "adminDashboard": "Admin dashboard",
+      "recentOrders": "Recent orders",
+      "viewAllOrders": "View all orders →"
+    },
+    "signOut": {
+      "signOut": "Sign out",
+      "signingOut": "Signing out…"
+    },
+    "login": {
+      "signIn": "Sign in",
+      "createAccount": "Create account",
+      "clientAccount": "{brand} client account",
+      "checkoutNotice": "Sign in or create an account to check out. Your bag is saved.",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "oneMoment": "One moment…"
+    },
+    "orders": {
+      "title": "My orders",
+      "backToAccount": "← My account",
+      "intro": "Every order placed with this account: follow what is on its way, and look back on what has arrived.",
+      "emptyText": "When you place an order, you can follow it here from the atelier to your door.",
+      "enterShowroom": "Enter the showroom",
+      "statusNews": "Order № {number}: {status}.",
+      "tabsLabel": "Filter orders",
+      "tabAll": "All orders",
+      "tabInProgress": "In progress",
+      "emptyInProgress": "Nothing on its way right now.",
+      "emptyCompleted": "No completed orders yet.",
+      "emptyCancelled": "No cancelled orders.",
+      "moreItems": "+{count}",
+      "quantity": "× {quantity}",
+      "collectFrom": "Collect from",
+      "deliveringTo": "Delivering to",
+      "collectFromStore": "The store, with your order number and an ID",
+      "payment": "Payment",
+      "pickup": "Pickup",
+      "payAgainText": "The store could not find it. Pay again, and we prepare your order as soon as it arrives.",
+      "askCollected": "Collected it?",
+      "askReached": "Did it reach you?",
+      "askConfirmText": "Confirm it, and the order is complete.",
+      "completedOn": "Completed · you confirmed it on {date}.",
+      "cancelledNote": "This order was cancelled. If you paid, the money is returned the way it came. Questions? Call us below.",
+      "stepPlaced": "Placed",
+      "stepReady": "Ready",
+      "tabCompleted": "Completed",
+      "tabCancelled": "Cancelled"
+    },
+    "orderStatus": {
+      "paymentNotReceived": "Payment not received",
+      "awaitingPayment": "Awaiting payment",
+      "paid": "Paid",
+      "readyForPickup": "Ready for pickup",
+      "onItsWay": "On its way",
+      "completed": "Completed",
+      "collected": "Collected",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "paymentMethods": {
+      "card": "Card",
+      "cardInSentence": "card",
+      "telebirr": "Telebirr",
+      "cbe": "CBE"
+    },
+    "prompts": {
+      "eyebrowDelivered": "Order № {number} · Delivered {date}",
+      "eyebrowCollected": "Order № {number} · Collected {date}",
+      "thankYou": "Thank you.",
+      "keepAnEye": "We will keep an eye on it.",
+      "didYouCollect": "Did you collect it?",
+      "didYouReceive": "Did you receive it?",
+      "completeText": "Your order is complete. We hope you love every piece.",
+      "laterText": "We will ask again next time. If it has not reached you, call us and we will find it.",
+      "markedDelivered": "The store has marked your order as delivered. Tell us it reached you, and we will complete it.",
+      "markedCollected": "The store has marked your order as collected. Tell us it reached you, and we will complete it.",
+      "notYet": "Not yet",
+      "paymentEyebrow": "Order № {number} · Payment not received",
+      "payNotFoundMethod": "The store could not find your {method} payment for this order. Please pay again: we prepare it as soon as the money arrives.",
+      "payNotFound": "The store could not find your payment for this order. Please pay again: we prepare it as soon as the money arrives.",
+      "later": "Later"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "enterFullName": "Enter your full name.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordTooShort": "Choose a password of at least 8 characters.",
+      "passwordTooLong": "Choose a password of at most 72 characters.",
+      "emailExists": "There's already an account with this email. Sign in instead.",
+      "weakPassword": "Choose a stronger password.",
+      "createFailed": "We could not create the account. Please try again.",
+      "serverUnreachable": "We could not reach the server. Check your connection and try again.",
+      "emailUndeliverable": "We can't send mail to that address. Check it's a real inbox you can open (Gmail names, for example, are at least 6 characters).",
+      "invalidCredentials": "That email and password don't match.",
+      "emailNotConfirmed": "Confirm your email first: open the link we sent you.",
+      "weakPasswordMin6": "Choose a stronger password (at least 6 characters).",
+      "tooManyEmails": "Too many emails sent just now. Wait a minute and try again.",
+      "storeUnreachable": "We could not reach the store. Please try again.",
+      "orderNotFound": "We could not find that order.",
+      "storeNotConnected": "The store is not connected yet.",
+      "signInAgain": "Please sign in again, then confirm.",
+      "confirmingOff": "Confirming is not switched on yet. Please call us and we will close the order.",
+      "notAwaitingConfirmation": "This order is not waiting for your confirmation any more. Reload the page to see where it is.",
+      "confirmFailed": "We could not confirm it just now. Please try again."
+    }
+  },
+  "siteContent": {
+    "brand": {
+      "name": "Ethio Classic",
+      "house": "classic always",
+      "season": "Autumn · Winter 2026"
+    },
+    "shipping": {
+      "note": "Complimentary shipping over ETB 28,500 · 30-day returns",
+      "returns_text": "Dispatched within 1 to 3 business days. Complimentary returns within 30 days, unworn with tags."
+    },
+    "store": {
+      "support_hours": "Every day, 8:00 to 20:00",
+      "pickup_name": "Ethio Classic atelier",
+      "pickup_address": "Bole Road, Addis Ababa",
+      "pickup_hours": "Monday to Saturday, 9:00 to 19:00",
+      "pickup_note": "Ready for collection within 24 hours. Bring the order number and an ID."
+    },
+    "home": {
+      "eyebrow": "Ethio Classic — Autumn · Winter MMXXVI",
+      "title": "The Approach",
+      "chapter1_eyebrow": "Look 01 · Stone Quiet",
+      "chapter1_text": "Taupe cable half-zip, poplin, black pleated wool, an onyx dial.",
+      "chapter2_eyebrow": "II",
+      "chapter2_text": "Every line, considered.",
+      "chapter3_eyebrow": "III",
+      "chapter3_text": "The house at the end of the path.",
+      "door_eyebrow": "The showroom is open",
+      "door_title": "Twenty-three looks, three rooms.",
+      "door_cta": "Enter the showroom"
+    },
+    "collections_page": {
+      "eyebrow": "Autumn · Winter 2026",
+      "title": "Collection",
+      "tagline": "Everything, considered.",
+      "description": "Tailoring, knitwear and accessories for men, women and the two of you. Made in small runs, built to last."
+    },
+    "showroom_page": {
+      "title": "The showroom",
+      "description": "Twenty-three looks in three rooms: men, women and couples. Turn the ring, open a look, and shop it piece by piece."
+    },
+    "login_page": {
+      "eyebrow": "Client account",
+      "title": "Welcome to the",
+      "title_emphasis": "maison.",
+      "intro": "Follow your orders, keep your bag across devices and receive private previews of new collections."
+    },
+    "footer": {
+      "copyright": "© 2026 Ethio Classic"
+    },
+    "seo": {
+      "title": "Ethio Classic · Maison of the considered wardrobe",
+      "description": "Ethio Classic tailoring, knitwear and accessories for men, women and couples. Explore the showroom and shop each look piece by piece."
+    }
+  }
+}

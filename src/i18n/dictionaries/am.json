@@ -1,0 +1,609 @@
+{
+  "common": {
+    "close": "ዝጋ",
+    "pieces_one": "{count} እቃ",
+    "pieces_other": "{count} እቃዎች",
+    "colour": "ቀለም",
+    "size": "መጠን",
+    "chooseSize": "እባክዎ መጠን ይምረጡ",
+    "selectSize": "ይምረጡ",
+    "addedToBag": "ወደ ቦርሳ ተጨምሯል",
+    "subtotal": "ንዑስ ድምር",
+    "delivery": "ማድረስ",
+    "complimentary": "ነጻ",
+    "total": "ጠቅላላ",
+    "pickupInStore": "ከመደብሩ መውሰድ",
+    "homeDelivery": "ቤት ድረስ ማድረስ",
+    "discoverCollection": "ስብስቡን ያስሱ",
+    "orderNumber": "ትዕዛዝ ቁ. {number}",
+    "fullName": "ሙሉ ስም",
+    "email": "ኢሜይል"
+  },
+  "header": {
+    "nav": {
+      "showroom": "ማሳያ ክፍል",
+      "collections": "ስብስቦች",
+      "account": "መለያ",
+      "bag": "ቦርሳ",
+      "mobileLabel": "ሞባይል"
+    },
+    "menu": {
+      "openLabel": "ምናሌ ክፈት",
+      "closeLabel": "ምናሌ ዝጋ",
+      "menu": "ምናሌ"
+    },
+    "home": {
+      "label": "የ{brand} መነሻ ገጽ"
+    },
+    "bag": {
+      "openLabel_one": "ቦርሳ ክፈት፣ {count} እቃ",
+      "openLabel_other": "ቦርሳ ክፈት፣ {count} እቃዎች"
+    },
+    "language": {
+      "label": "ቋንቋ",
+      "current": "ቋንቋ፦ {language}"
+    }
+  },
+  "footer": {
+    "nav": {
+      "label": "ግርጌ"
+    }
+  },
+  "accountMenu": {
+    "trigger": {
+      "label": "የመለያ ምናሌ",
+      "labelSignedIn": "የመለያ ምናሌ፣ ገብተዋል"
+    },
+    "panel": {
+      "loading": "በመጫን ላይ…",
+      "signedInAs": "በ<email>{email}</email> ገብተዋል",
+      "myAccount": "መለያዬ",
+      "myOrders": "ትዕዛዞቼ",
+      "dashboard": "ዳሽቦርድ",
+      "signInPrompt": "ትዕዛዞችዎን ለማየት ይግቡ፣ ወይም መለያ ይፍጠሩ።",
+      "signIn": "ይግቡ"
+    }
+  },
+  "film": {
+    "film": {
+      "sectionLabel": "ጉዞው፣ አጭር ፊልም",
+      "skip": "ፊልሙን ዝለል ↓"
+    },
+    "opening": {
+      "scrollToWalk": "ለመራመድ ይሸብልሉ"
+    },
+    "timecode": {
+      "reel": "Reel 01"
+    }
+  },
+  "support": {
+    "supportLine": {
+      "needHelp": "እገዛ ይፈልጋሉ? በ<phone>{phone}</phone> ይደውሉልን"
+    },
+    "supportPopup": {
+      "dialogLabel": "የደንበኞች አገልግሎት",
+      "eyebrow": "እዚህ ነን",
+      "title": "ለማንኛውም እገዛ ይደውሉልን።",
+      "callNow": "አሁን ይደውሉ",
+      "openSupportLabel": "የደንበኞች አገልግሎት: ይደውሉልን",
+      "closeSupportLabel": "የደንበኞች አገልግሎትን ዝጋ",
+      "help": "እገዛ"
+    }
+  },
+  "notFound": {
+    "page": {
+      "eyebrow": "ስህተት 404",
+      "title": "ጠፍቷል።",
+      "body": "ይህ ገጽ ከስብስቡ ወጥቷል። ምናልባትም ናሙና ብቻ ነበር።",
+      "backToCollection": "ወደ ስብስቡ ይመለሱ"
+    }
+  },
+  "collections": {
+    "common": {
+      "collection": "ስብስብ"
+    },
+    "collectionPage": {
+      "metaTitle": "የ{collection} ስብስብ",
+      "eyebrow": "የ{collection} ስብስብ"
+    }
+  },
+  "product": {
+    "common": {
+      "new": "አዲስ",
+      "view": "ይመልከቱ",
+      "addToBag": "ወደ ቦርሳ ጨምር · {price}",
+      "productInColour": "{product} በ{colour} ቀለም"
+    },
+    "productPage": {
+      "metaTitleNotFound": "አልተገኘም",
+      "completeTheLook": "አለባበሱን ያሟሉ",
+      "selectedForYou": "ለእርስዎ የተመረጡ"
+    },
+    "productDetail": {
+      "viewImage": "ምስል {number} ይመልከቱ",
+      "viewColour": "{colour} ቀለሙን ይመልከቱ",
+      "breadcrumbLabel": "የአሰሳ ዱካ",
+      "newSeason": "አዲስ ወቅት",
+      "reducedOff": "ቅናሽ · {amount} ቀንሷል",
+      "forThePair": "ለጥንዱ",
+      "sizeGuide": "የመጠን መመሪያ",
+      "details": "ዝርዝሮች",
+      "soldAsSet": "ሁለቱ በአንድ ላይ ይሸጣሉ",
+      "singlePiece": "ነጠላ እቃ",
+      "compositionAndCare": "የጨርቅ ይዘትና እንክብካቤ",
+      "careInstructions": "{materials}። በደረቅ እጥበት ያጽዱ ወይም በቀዝቃዛ ውሃ በእጅ ይጠቡ። ዘርግተው ያድርቁ።",
+      "shippingAndReturns": "መላኪያና ተመላሽ"
+    },
+    "productCard": {
+      "reduced": "ቅናሽ",
+      "addedSize": "ተጨምሯል · {size}",
+      "quickAdd": "በፍጥነት ጨምር",
+      "quickAddSize": "መጠን {size} በፍጥነት ጨምር",
+      "showInColour": "በ{colour} ቀለም አሳይ"
+    },
+    "productGrid": {
+      "sortLabel": "ደርድር",
+      "sortFeatured": "ተመራጭ",
+      "sortPriceLow": "ዋጋ፣ ዝቅተኛ",
+      "sortPriceHigh": "ዋጋ፣ ከፍተኛ",
+      "everyone": "ሁሉም",
+      "categoryMen": "ወንዶች",
+      "categoryWomen": "ሴቶች",
+      "categoryCouple": "ጥንዶች",
+      "typeAll": "ሁሉም",
+      "typeKnit": "ሹራቦች",
+      "typeShirt": "ሸሚዞች",
+      "typePants": "ሱሪዎች",
+      "typeTee": "ቲሸርቶች",
+      "typeHoodie": "ሁዲዎች",
+      "typeJacket": "ጃኬቶች",
+      "typeCoat": "ካፖርቶች",
+      "typeDress": "ቀሚሶች",
+      "typeSkirt": "ጉርድ ቀሚሶች",
+      "typeTie": "ክራቫቶች",
+      "typeWatch": "ሰዓቶች",
+      "typeShoes": "ጫማዎች",
+      "typeBag": "ቦርሳዎች",
+      "typeJewellery": "ጌጣጌጦች",
+      "sortNew": "አዲስ"
+    },
+    "garmentRail": {
+      "title": "በልብስ መስቀያው ላይ",
+      "hoverHint": "እቃ ላይ ያንዣብቡ · በቅርበት ለማየት ይጫኑ",
+      "tapHint": "በቅርበት ለማየት እቃውን ይንኩ",
+      "lookCloser": "{product}፣ {price}። በቅርበት ይመልከቱ",
+      "adding": "በመጨመር ላይ",
+      "viewProductPage": "የእቃውን ገጽ ይመልከቱ →"
+    }
+  },
+  "cart": {
+    "common": {
+      "remove": "አስወግድ"
+    },
+    "cartPage": {
+      "title": "የእርስዎ ቦርሳ"
+    },
+    "cartView": {
+      "empty": "እስካሁን ምንም የለም።",
+      "summary": "ማጠቃለያ",
+      "shipping": "መላኪያ",
+      "proceedToCheckout": "ወደ ክፍያ ይቀጥሉ",
+      "keepExploring": "ማሰስዎን ይቀጥሉ"
+    },
+    "cartDrawer": {
+      "dialogLabel": "የግዢ ቦርሳ",
+      "title": "ቦርሳ <count>({count})</count>",
+      "closeBag": "ቦርሳውን ዝጋ",
+      "amountToFreeShipping": "ለነጻ መላኪያ <amount>{amount}</amount> ይቀርዎታል",
+      "freeShipping": "ለዚህ ትዕዛዝ መላኪያ ነጻ ነው",
+      "empty": "ቦርሳዎ ባዶ ነው።",
+      "viewBag": "ቦርሳውን ይመልከቱ",
+      "checkout": "ክፍያ"
+    },
+    "qty": {
+      "decrease": "ብዛት ቀንስ",
+      "increase": "ብዛት ጨምር"
+    }
+  },
+  "showroom": {
+    "showroom": {
+      "ariaLabel": "ማሳያ ክፍሉ"
+    },
+    "rooms": {
+      "ariaLabel": "ስብስቦች"
+    },
+    "arrow": {
+      "previous": "ቀዳሚ",
+      "next": "ቀጣይ"
+    },
+    "carousel": {
+      "roleDescription": "ተዘዋዋሪ ማሳያ",
+      "ariaLabel": "አለባበሶች፣ ከ{total} ውስጥ {number} በእይታ ላይ",
+      "previousLook": "ቀዳሚ አለባበስ",
+      "nextLook": "ቀጣይ አለባበስ",
+      "lookLabel": "አለባበስ {number}፣ {name}",
+      "hint": "ለማዞር ይጎትቱ · ለመክፈት ይምረጡ",
+      "lookTone": "አለባበስ {number} · {tone}",
+      "viewLookPieces_one": "አለባበሱን ይመልከቱ · {count} እቃ",
+      "viewLookPieces_other": "አለባበሱን ይመልከቱ · {count} እቃዎች",
+      "viewLook": "አለባበሱን ይመልከቱ"
+    },
+    "ringLook": {
+      "cursorView": "አለባበሱን ይመልከቱ",
+      "cursorBringForward": "ወደ ፊት አምጣ",
+      "ariaOpen": "አለባበስ {number} ክፈት፣ {name}",
+      "ariaBringForward": "አለባበስ {number} ወደ ፊት አምጣ፣ {name}",
+      "modelAlt": "አለባበስ {number}፣ {name} የለበሰ ሞዴል: {pieces}"
+    },
+    "lookDetail": {
+      "backToShowroom": "ወደ ማሳያ ክፍሉ ተመለስ",
+      "modelAlt": "አለባበስ {number} የለበሰ ሞዴል"
+    },
+    "pieceGrid": {
+      "cursorInspect": "መርምር",
+      "inspect": "መርምር →"
+    },
+    "swatches": {
+      "ariaLabel": "የ{name} ቀለሞች"
+    },
+    "pieceInspector": {
+      "allPieces": "← ሁሉም እቃዎች",
+      "cursorZoom": "አጉላ",
+      "asStyled": "እንደተቀናጀው",
+      "addToBag": "ወደ ቦርሳ ጨምር",
+      "availableInBoutique": "በመደብራችን ይገኛል",
+      "composition": "የጨርቅ ይዘት",
+      "fullDetails": "ሙሉ ዝርዝሮች →",
+      "alsoInThisLook": "በዚህ አለባበስ ውስጥ ያሉ ሌሎች"
+    }
+  },
+  "checkout": {
+    "page": {
+      "title": "ግዢውን ማጠናቀቅ"
+    },
+    "form": {
+      "emptyTitle": "ለመክፈል ገና ምንም የለም።",
+      "stepPayment": "ክፍያ",
+      "stepLabel": "0{number} — {step}",
+      "continueToPayment": "ወደ ክፍያ ይቀጥሉ",
+      "payCard": "ግዢውን ያጠናቅቁ · {amount} ይክፈሉ",
+      "payWithMethod": "ግዢውን ያጠናቅቁ · {amount} በ{method} ይክፈሉ",
+      "stepDelivery": "ማድረስ"
+    },
+    "orderSummary": {
+      "yourOrder": "የእርስዎ ትዕዛዝ"
+    },
+    "deliverySummary": {
+      "collect": "መውሰጃ ቦታ",
+      "deliverTo": "ማድረሻ ቦታ",
+      "change": "ቀይር"
+    },
+    "deliveryStep": {
+      "pinnedLocation": "በካርታ ላይ የተመረጠ ቦታ",
+      "orderingAsYou": "በመለያዎ እያዘዙ ነው",
+      "signInPrompt": "መለያ አለዎት? ይህንን ለመዝለልና ትዕዛዙን ለመከታተል <signIn>ይግቡ</signIn>።",
+      "howWouldYouLikeIt": "እንዴት እንዲደርስዎ ይፈልጋሉ?",
+      "courierPrice": "አድራሽ · {price}",
+      "courierFree": "አድራሽ · ነጻ",
+      "buyInPerson": "በአካል ይግዙ",
+      "pickupFree": "ከመደብሩ መውሰድ · ነጻ",
+      "findingYou": "አካባቢዎን በመፈለግ ላይ…",
+      "useLocationAgain": "የአሁኑን አካባቢዬን እንደገና ተጠቀም",
+      "useLocation": "የአሁኑን አካባቢዬን ተጠቀም",
+      "searchPlaceholder": "ወይም ቦታ ይፈልጉ፣ ለምሳሌ ቦሌ መድኃኔዓለም",
+      "searchLabel": "ቦታ ይፈልጉ",
+      "search": "ፈልግ",
+      "locationDenied": "ለዚህ ድረ ገጽ አካባቢ ታግዷል። ከአድራሻ አሞሌው ይፍቀዱት፣ ወይም በምትኩ ፈልገው ካርታውን ይንኩ።",
+      "locationUnavailable": "አካባቢዎን ማግኘት አልቻልንም። ቦታ ይፈልጉ፣ ወይም ልናደርስበት የሚገባውን ቦታ በካርታው ላይ ይንኩ።",
+      "tapToDropPin": "ምልክቱን ለማስቀመጥ ካርታውን ይንኩ",
+      "noPlaceFound": "በኢትዮጵያ ውስጥ ምንም ቦታ አልተገኘም። ሌላ ስም ይሞክሩ።",
+      "readingAddress": "አድራሻውን በማንበብ ላይ…",
+      "deliveringToPlace": "ወደ {place} ይደርሳል",
+      "deliveringToPin": "ወደ ተመረጠው ቦታ ይደርሳል",
+      "dragPinHint": "ምልክቱን ወደ ትክክለኛው በር ይጎትቱ",
+      "area": "አካባቢ / ክፍለ ከተማ",
+      "city": "ከተማ",
+      "details": "የመድረሻ ዝርዝሮች",
+      "detailsHint": "የቤት ቁጥር፣ ሕንፃ፣ ፎቅ፣ አድራሹ በቀላሉ የሚያገኘው ምልክት።",
+      "phoneCourier": "ለአድራሹ የሚሆን ስልክ",
+      "collectFrom": "የሚወስዱበት ቦታ",
+      "openInMaps": "በካርታ ይክፈቱ ↗",
+      "phonePickup": "ስልክ፣ ዝግጁ ሲሆን እንድናሳውቅዎ"
+    },
+    "locationMap": {
+      "markerTitle": "የማድረሻ ቦታ",
+      "mapLabel": "ካርታ: ምልክቱን ወደ ማድረሻው በር ይጎትቱ"
+    },
+    "paymentStep": {
+      "methods": {
+        "card": "የክሬዲት ወይም የዴቢት ካርድ",
+        "telebirr": "Telebirr",
+        "cbe": "CBE"
+      },
+      "howToPay": "እንዴት መክፈል ይፈልጋሉ?",
+      "card": "ካርድ",
+      "cardBrands": "Visa · Mastercard · Amex",
+      "telebirrSub": "ከሞባይል ዋሌትዎ ይክፈሉ",
+      "cbeSub": "CBE Birr ወይም የባንክ ዝውውር",
+      "telebirrTitle": "በTelebirr ይክፈሉ",
+      "telebirrStepPhone": "የTelebirr ሂሳብዎን ስልክ ቁጥር ያስገቡ።",
+      "telebirrStepApprove": "የ{amount} ጥያቄውን በTelebirr መተግበሪያ ወይም በUSSD መልዕክቱ ያጽድቁ።",
+      "walletStepConfirmed": "ክፍያው እንደደረሰ ትዕዛዝዎ ይረጋገጣል።",
+      "telebirrPhone": "የTelebirr ስልክ ቁጥር",
+      "cbeOptionLabel": "የCBE አማራጭ",
+      "cbeBirr": "CBE Birr",
+      "cbeBirrSub": "የሞባይል ዋሌት",
+      "bankTransfer": "የባንክ ዝውውር",
+      "bankTransferSub": "የCBE ሂሳብ ወይም ሞባይል ባንኪንግ",
+      "cbeBirrTitle": "በCBE Birr ይክፈሉ",
+      "enterCbeBirrPhone": "የCBE Birr ሂሳብዎን ስልክ ቁጥር ያስገቡ።",
+      "cbeBirrStepConfirm": "የ{amount} ክፍያውን በCBE Birr PIN ያረጋግጡ።",
+      "cbeBirrPhone": "የCBE Birr ስልክ ቁጥር",
+      "testMode": "የሙከራ ሁኔታ: ክፍያዎች ገና አይካሄዱም። ትዕዛዙን ሲያስገቡ በመጠባበቅ ላይ እንዳለ ይቀመጣል።",
+      "cardNumber": "የካርድ ቁጥር",
+      "nameOnCard": "በካርዱ ላይ ያለ ስም",
+      "expiry": "የሚያበቃበት ቀን (MM/YY)",
+      "securityCode": "የደህንነት ኮድ",
+      "chargedInUsd": "በአሜሪካ ዶላር ይከፈላል",
+      "conversion": "{amount} በ1 USD = {rate} ETB",
+      "securedBy": "በ<brand>stripe</brand> የተጠበቀ። የካርድ መረጃዎ የተመሰጠረ ነው፤ እኛ በፍጹም አናስቀምጠውም።",
+      "cardHolder": "የካርድ ባለቤት",
+      "yourName": "ስምዎ",
+      "expires": "የሚያበቃው",
+      "expiryPlaceholder": "MM/YY",
+      "bank": "ባንክ",
+      "bankName": "የኢትዮጵያ ንግድ ባንክ",
+      "accountName": "የሂሳብ ስም",
+      "accountNumber": "የሂሳብ ቁጥር",
+      "amount": "የገንዘብ መጠን",
+      "transferTitle": "ከCBE ሂሳብዎ ያስተላልፉ",
+      "transferBody": "ከታች ያለውን የገንዘብ መጠን በCBE ሞባይል ባንኪንግ ወይም በቅርንጫፍ ይላኩ፤ የትዕዛዝ ቁጥርዎን እንደ ማጣቀሻ ይጠቀሙ። ገንዘቡ እንደደረሰ እንልካለን።",
+      "transactionReference": "የግብይት ማጣቀሻ (አማራጭ፣ አስቀድመው ከከፈሉ)",
+      "phoneHint": "የኢትዮጵያ ቁጥር፣ ለምሳሌ 0912 345 678 ወይም +251 912 345 678"
+    },
+    "progress": {
+      "securingPayment": "ክፍያዎን በማስጠበቅ ላይ",
+      "confirmingWith": "ከ{method} ጋር በማረጋገጥ ላይ",
+      "reservingPieces": "እቃዎችዎን በማስያዝ ላይ",
+      "preparingCollection": "ለመውሰድ በማዘጋጀት ላይ",
+      "bookingCourier": "አድራሽ በመያዝ ላይ",
+      "label": "ትዕዛዝዎን በማስገባት ላይ",
+      "confirmed": "ተረጋግጧል",
+      "notPlaced": "አልተመዘገበም",
+      "working": "ትዕዛዝዎ በሂደት ላይ ነው",
+      "done": "የእርስዎ ነው።",
+      "failedTitle": "የሆነ ችግር ተፈጥሯል።",
+      "oneMoment": "ትንሽ ይጠብቁ…",
+      "failedMessage": "{message} ምንም ገንዘብ አልተቀነሰም።",
+      "backToCheckout": "ወደ ክፍያ ተመለስ"
+    },
+    "payAgain": {
+      "title": "እንደገና ይክፈሉ",
+      "nothingToPay": "እዚህ የሚከፈል ምንም የለም።",
+      "alreadySent": "ክፍያዎ ተልኳል: መደብሩ አሁን እያጣራው ነው።",
+      "cancelled": "ይህ ትዕዛዝ ተሰርዟል።",
+      "alreadyPaid": "ይህ ትዕዛዝ ተከፍሏል። በትዕዛዞቼ ላይ ይከታተሉት።",
+      "backToOrders": "← ትዕዛዞቼ",
+      "notReceived": "ትዕዛዝ ቁ. {number}: ክፍያ አልደረሰም · {date}",
+      "couldNotFindMethod": "መደብሩ የ{method} ክፍያዎን ማግኘት አልቻለም። ከታች እንዴት እንደሚከፍሉ ይምረጡ: ገንዘቡ እንደደረሰ አጣርተን ትዕዛዝዎን እናዘጋጃለን።",
+      "couldNotFind": "መደብሩ ክፍያዎን ማግኘት አልቻለም። ከታች እንዴት እንደሚከፍሉ ይምረጡ: ገንዘቡ እንደደረሰ አጣርተን ትዕዛዝዎን እናዘጋጃለን።",
+      "payCard": "{amount} ይክፈሉ",
+      "payWithMethod": "{amount} በ{method} ይክፈሉ",
+      "progressLabel": "እንደገና በመክፈል ላይ",
+      "progressSending": "ወደ መደብሩ በመላክ ላይ",
+      "progressWorking": "ክፍያዎ በመንገድ ላይ ነው",
+      "progressFailed": "አልተላከም",
+      "progressDone": "ክፍያው ተልኳል።",
+      "progressRetry": "ወደ ክፍያ ተመለስ"
+    },
+    "success": {
+      "orderReceived": "ትዕዛዙ ደርሶናል",
+      "thankYou": "እናመሰግናለን።",
+      "confirmed": "ትዕዛዝዎ ተረጋግጧል። ከስፌት ቤታችን እንደወጣ መልዕክት እንልክልዎታለን።",
+      "continueExploring": "ማሰስዎን ይቀጥሉ"
+    },
+    "common": {
+      "viewMyOrders": "ትዕዛዞቼን ይመልከቱ"
+    },
+    "errors": {
+      "bagEmpty": "ቦርሳዎ ባዶ ነው።",
+      "phoneInvalid": "ልንደውልበት የምንችል ስልክ ቁጥር ያስገቡ፣ ለምሳሌ 09 12 34 56 78።",
+      "locationMissing": "የማድረሻ ቦታውን ያስገቡ: አካባቢውንና ከተማውን።",
+      "emailInvalid": "ትክክለኛ ኢሜይል ያስገቡ።",
+      "nameMissing": "ሙሉ ስምዎን ያስገቡ።",
+      "placeFailed": "ትዕዛዙን ማስገባት አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "orderNotFound": "ያንን ትዕዛዝ ማግኘት አልቻልንም።",
+      "choosePayment": "እንዴት መክፈል እንደሚፈልጉ ይምረጡ።",
+      "payPhoneInvalid": "የሚከፍሉበትን ስልክ ቁጥር ያስገቡ፣ ለምሳሌ 09 12 34 56 78።",
+      "storeNotConnected": "መደብሩ ገና አልተገናኘም።",
+      "payAgainDisabled": "እንደገና መክፈል ገና አልተከፈተም። ለመክፈል እባክዎ ይደውሉልን።",
+      "notAwaitingPayment": "ይህ ትዕዛዝ ከአሁን በኋላ ክፍያ እየጠበቀ አይደለም።",
+      "signInAgain": "እባክዎ እንደገና ይግቡ፣ ከዚያም ይክፈሉ።",
+      "paymentSendFailed": "ክፍያዎን መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "unreachable": "መደብሩን ማግኘት አልቻልንም።",
+      "locationNotSet": "የማድረሻ ቦታውን ያስገቡ: የአሁኑን አካባቢዎን ይጠቀሙ፣ ይፈልጉ፣ ወይም ካርታውን ይንኩ።",
+      "areaCityMissing": "አካባቢውንና ከተማውን ይሙሉ።",
+      "cardNumber": "የካርድ ቁጥሩን ያረጋግጡ።",
+      "cardName": "በካርዱ ላይ ያለውን ስም ያስገቡ።",
+      "cardExpiryFormat": "የሚያበቃበትን ቀን በMM/YY መልክ ያስገቡ።",
+      "cardExpired": "ይህ ካርድ ጊዜው አልፏል።",
+      "cardCvc": "ባለ {digits} አሃዝ የደህንነት ኮዱን ያስገቡ።",
+      "telebirrPhone": "የTelebirr ሂሳብዎን ስልክ ቁጥር ያስገቡ፣ ለምሳሌ 09 12 34 56 78።"
+    }
+  },
+  "account": {
+    "common": {
+      "numberShort": "ቁ. {number}",
+      "noOrdersYet": "እስካሁን ምንም ትዕዛዝ የለም።",
+      "paymentFailed": "ክፍያዎ አልተሳካም።",
+      "payAgain": "እንደገና ይክፈሉ",
+      "confirming": "በማረጋገጥ ላይ…",
+      "yesCollected": "አዎ፣ ወስጄዋለሁ",
+      "yesReceived": "አዎ፣ ደርሶኛል"
+    },
+    "overview": {
+      "metaTitle": "መለያ",
+      "signedInAs": "በ{email} ገብተዋል",
+      "welcomeName": "እንኳን ደህና መጡ፣ {name}።",
+      "welcomeBack": "እንኳን በደህና ተመለሱ።",
+      "adminDashboard": "የአስተዳዳሪ ዳሽቦርድ",
+      "recentOrders": "የቅርብ ጊዜ ትዕዛዞች",
+      "viewAllOrders": "ሁሉንም ትዕዛዞች ይመልከቱ →"
+    },
+    "signOut": {
+      "signOut": "ይውጡ",
+      "signingOut": "በመውጣት ላይ…"
+    },
+    "login": {
+      "signIn": "ይግቡ",
+      "createAccount": "መለያ ይፍጠሩ",
+      "clientAccount": "የ{brand} ደንበኛ መለያ",
+      "checkoutNotice": "ግዢውን ለማጠናቀቅ ይግቡ ወይም መለያ ይፍጠሩ። ቦርሳዎ ተቀምጧል።",
+      "password": "የይለፍ ቃል",
+      "passwordHint": "ቢያንስ 8 ቁምፊዎች።",
+      "oneMoment": "ትንሽ ይጠብቁ…"
+    },
+    "orders": {
+      "title": "ትዕዛዞቼ",
+      "backToAccount": "← መለያዬ",
+      "intro": "በዚህ መለያ የተደረጉ ትዕዛዞች በሙሉ: በመንገድ ላይ ያሉትን ይከታተሉ፣ የደረሱትንም መለስ ብለው ይመልከቱ።",
+      "emptyText": "ትዕዛዝ ሲያስገቡ፣ ከስፌት ቤታችን እስከ በርዎ ድረስ እዚህ መከታተል ይችላሉ።",
+      "enterShowroom": "ወደ ማሳያ ክፍሉ ይግቡ",
+      "statusNews": "ትዕዛዝ ቁ. {number}: {status}።",
+      "tabsLabel": "ትዕዛዞችን አጣራ",
+      "tabAll": "ሁሉም ትዕዛዞች",
+      "tabInProgress": "በሂደት ላይ",
+      "emptyInProgress": "በአሁኑ ጊዜ በመንገድ ላይ ያለ ምንም የለም።",
+      "emptyCompleted": "እስካሁን የተጠናቀቀ ትዕዛዝ የለም።",
+      "emptyCancelled": "የተሰረዘ ትዕዛዝ የለም።",
+      "moreItems": "+{count}",
+      "quantity": "× {quantity}",
+      "collectFrom": "የሚወስዱበት ቦታ",
+      "deliveringTo": "የሚደርስበት ቦታ",
+      "collectFromStore": "መደብሩ፣ የትዕዛዝ ቁጥርዎንና መታወቂያ ይዘው",
+      "payment": "ክፍያ",
+      "pickup": "መውሰጃ",
+      "payAgainText": "መደብሩ ክፍያውን ማግኘት አልቻለም። እንደገና ይክፈሉ፤ ገንዘቡ እንደደረሰ ትዕዛዝዎን እናዘጋጃለን።",
+      "askCollected": "ወስደውታል?",
+      "askReached": "ደርሶዎታል?",
+      "askConfirmText": "ያረጋግጡ፣ ትዕዛዙም ይጠናቀቃል።",
+      "completedOn": "ተጠናቋል · {date} ላይ አረጋግጠዋል።",
+      "cancelledNote": "ይህ ትዕዛዝ ተሰርዟል። ከፍለው ከሆነ፣ ገንዘቡ በመጣበት መንገድ ይመለሳል። ጥያቄ አለዎት? ከታች ይደውሉልን።",
+      "stepPlaced": "ታዟል",
+      "stepReady": "ዝግጁ",
+      "tabCompleted": "የተጠናቀቁ",
+      "tabCancelled": "የተሰረዙ"
+    },
+    "orderStatus": {
+      "paymentNotReceived": "ክፍያ አልደረሰም",
+      "awaitingPayment": "ክፍያ በመጠባበቅ ላይ",
+      "paid": "ተከፍሏል",
+      "readyForPickup": "ለመውሰድ ዝግጁ",
+      "onItsWay": "በመንገድ ላይ",
+      "completed": "ተጠናቋል",
+      "collected": "ተወስዷል",
+      "delivered": "ደርሷል",
+      "cancelled": "ተሰርዟል"
+    },
+    "paymentMethods": {
+      "card": "ካርድ",
+      "cardInSentence": "ካርድ",
+      "telebirr": "Telebirr",
+      "cbe": "CBE"
+    },
+    "prompts": {
+      "eyebrowDelivered": "ትዕዛዝ ቁ. {number} · {date} ደርሷል",
+      "eyebrowCollected": "ትዕዛዝ ቁ. {number} · {date} ተወስዷል",
+      "thankYou": "እናመሰግናለን።",
+      "keepAnEye": "እንከታተለዋለን።",
+      "didYouCollect": "ወስደውታል?",
+      "didYouReceive": "ደርሶዎታል?",
+      "completeText": "ትዕዛዝዎ ተጠናቋል። እያንዳንዱን እቃ እንደሚወዱት ተስፋ እናደርጋለን።",
+      "laterText": "በሚቀጥለው ጊዜ እንደገና እንጠይቃለን። ካልደረሰዎት፣ ይደውሉልን፤ እናፈላልገዋለን።",
+      "markedDelivered": "መደብሩ ትዕዛዝዎን እንደደረሰ ምልክት አድርጓል። እንደደረሰዎ ይንገሩን፣ እኛም እናጠናቅቀዋለን።",
+      "markedCollected": "መደብሩ ትዕዛዝዎን እንደተወሰደ ምልክት አድርጓል። እንደደረሰዎ ይንገሩን፣ እኛም እናጠናቅቀዋለን።",
+      "notYet": "ገና ነው",
+      "paymentEyebrow": "ትዕዛዝ ቁ. {number} · ክፍያ አልደረሰም",
+      "payNotFoundMethod": "መደብሩ ለዚህ ትዕዛዝ የ{method} ክፍያዎን ማግኘት አልቻለም። እባክዎ እንደገና ይክፈሉ: ገንዘቡ እንደደረሰ እናዘጋጀዋለን።",
+      "payNotFound": "መደብሩ ለዚህ ትዕዛዝ ክፍያዎን ማግኘት አልቻለም። እባክዎ እንደገና ይክፈሉ: ገንዘቡ እንደደረሰ እናዘጋጀዋለን።",
+      "later": "በኋላ"
+    },
+    "errors": {
+      "generic": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+      "enterFullName": "ሙሉ ስምዎን ያስገቡ።",
+      "invalidEmail": "ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+      "passwordTooShort": "ቢያንስ 8 ቁምፊዎች ያሉት የይለፍ ቃል ይምረጡ።",
+      "passwordTooLong": "ቢበዛ 72 ቁምፊዎች ያሉት የይለፍ ቃል ይምረጡ።",
+      "emailExists": "በዚህ ኢሜይል የተከፈተ መለያ አስቀድሞ አለ። በምትኩ ይግቡ።",
+      "weakPassword": "ይበልጥ ጠንካራ የይለፍ ቃል ይምረጡ።",
+      "createFailed": "መለያውን መፍጠር አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "serverUnreachable": "አገልጋዩን ማግኘት አልቻልንም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ።",
+      "emailUndeliverable": "ወደዚያ አድራሻ ኢሜይል መላክ አንችልም። ሊከፍቱት የሚችሉት እውነተኛ የኢሜይል ሳጥን መሆኑን ያረጋግጡ (ለምሳሌ የGmail ስሞች ቢያንስ 6 ቁምፊዎች ናቸው)።",
+      "invalidCredentials": "ያ ኢሜይልና የይለፍ ቃል አይዛመዱም።",
+      "emailNotConfirmed": "መጀመሪያ ኢሜይልዎን ያረጋግጡ: የላክንልዎትን ሊንክ ይክፈቱ።",
+      "weakPasswordMin6": "ይበልጥ ጠንካራ የይለፍ ቃል ይምረጡ (ቢያንስ 6 ቁምፊዎች)።",
+      "tooManyEmails": "አሁን በጣም ብዙ ኢሜይሎች ተልከዋል። አንድ ደቂቃ ጠብቀው እንደገና ይሞክሩ።",
+      "storeUnreachable": "መደብሩን ማግኘት አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+      "orderNotFound": "ያንን ትዕዛዝ ማግኘት አልቻልንም።",
+      "storeNotConnected": "መደብሩ ገና አልተገናኘም።",
+      "signInAgain": "እባክዎ እንደገና ይግቡ፣ ከዚያም ያረጋግጡ።",
+      "confirmingOff": "ማረጋገጥ ገና አልተከፈተም። እባክዎ ይደውሉልን፤ ትዕዛዙን እንዘጋዋለን።",
+      "notAwaitingConfirmation": "ይህ ትዕዛዝ ከአሁን በኋላ የእርስዎን ማረጋገጫ እየጠበቀ አይደለም። ያለበትን ሁኔታ ለማየት ገጹን እንደገና ይጫኑ።",
+      "confirmFailed": "አሁን ማረጋገጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።"
+    }
+  },
+  "siteContent": {
+    "brand": {
+      "name": "Ethio Classic",
+      "house": "ሁልጊዜም ክላሲክ",
+      "season": "በልግ · ክረምት 2026"
+    },
+    "shipping": {
+      "note": "ከETB 28,500 በላይ ለሆኑ ግዢዎች ነጻ መላኪያ · በ30 ቀናት ውስጥ መመለስ ይቻላል",
+      "returns_text": "ከ1 እስከ 3 የሥራ ቀናት ውስጥ ይላካል። ያልተለበሰና መለያው ያልተነሳ እቃ በ30 ቀናት ውስጥ በነጻ መመለስ ይቻላል።"
+    },
+    "store": {
+      "support_hours": "በየቀኑ፣ ከ8:00 እስከ 20:00",
+      "pickup_name": "የEthio Classic የስፌት ቤት",
+      "pickup_address": "ቦሌ መንገድ፣ አዲስ አበባ",
+      "pickup_hours": "ከሰኞ እስከ ቅዳሜ፣ ከ9:00 እስከ 19:00",
+      "pickup_note": "በ24 ሰዓታት ውስጥ ለመውሰድ ዝግጁ ይሆናል። የትዕዛዝ ቁጥሩንና መታወቂያ ይዘው ይምጡ።"
+    },
+    "home": {
+      "eyebrow": "Ethio Classic — በልግ · ክረምት MMXXVI",
+      "title": "ጉዞው",
+      "chapter1_eyebrow": "አለባበስ 01 · የድንጋይ ጸጥታ",
+      "chapter1_text": "ቡናማ ግራጫ ባለ ግማሽ ዚፕ የኬብል ሹራብ፣ ፖፕሊን፣ ጥቁር ባለ ሽንሽን ሱፍ፣ የኦኒክስ ገጽ ያለው ሰዓት።",
+      "chapter2_eyebrow": "II",
+      "chapter2_text": "እያንዳንዱ መስመር፣ በጥንቃቄ የታሰበበት።",
+      "chapter3_eyebrow": "III",
+      "chapter3_text": "በመንገዱ መጨረሻ ያለው ቤት።",
+      "door_eyebrow": "ማሳያ ክፍሉ ክፍት ነው",
+      "door_title": "ሃያ ሦስት አለባበሶች፣ ሦስት ክፍሎች።",
+      "door_cta": "ወደ ማሳያ ክፍሉ ይግቡ"
+    },
+    "collections_page": {
+      "eyebrow": "በልግ · ክረምት 2026",
+      "title": "ስብስብ",
+      "tagline": "ሁሉም ነገር፣ በጥንቃቄ የታሰበበት።",
+      "description": "ለወንዶች፣ ለሴቶች እና ለጥንዶች የተዘጋጁ የልክ ስፌት ልብሶች፣ ሹራቦች እና መለዋወጫዎች። በጥቂት ቁጥር የተሠሩ፣ ለዘለቄታ የተዘጋጁ።"
+    },
+    "showroom_page": {
+      "title": "ማሳያ ክፍሉ",
+      "description": "ሃያ ሦስት አለባበሶች በሦስት ክፍሎች: ወንዶች፣ ሴቶች እና ጥንዶች። ቀለበቱን ያዙሩ፣ አለባበስ ይክፈቱ፣ እያንዳንዱንም እቃ ለየብቻ ይግዙ።"
+    },
+    "login_page": {
+      "eyebrow": "የደንበኛ መለያ",
+      "title": "እንኳን ወደ",
+      "title_emphasis": "ቤታችን በደህና መጡ።",
+      "intro": "ትዕዛዞችዎን ይከታተሉ፣ ቦርሳዎን በሁሉም መሣሪያዎችዎ ላይ ያቆዩ፣ እንዲሁም የአዳዲስ ስብስቦችን የግል ቅድመ እይታ ያግኙ።"
+    },
+    "footer": {
+      "copyright": "© 2026 Ethio Classic"
+    },
+    "seo": {
+      "title": "Ethio Classic · በጥንቃቄ የተመረጡ አልባሳት ቤት",
+      "description": "የEthio Classic የልክ ስፌት ልብሶች፣ ሹራቦች እና መለዋወጫዎች ለወንዶች፣ ለሴቶች እና ለጥንዶች። ማሳያ ክፍሉን ያስሱ፣ እያንዳንዱንም አለባበስ እቃ በእቃ ይግዙ።"
+    }
+  }
+}
