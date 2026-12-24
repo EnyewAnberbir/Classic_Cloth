@@ -29,15 +29,15 @@ const DOOR = 0.9;
 const WALK_SECONDS = 8;
 /** The length of the reel on the corner counter, reached as the figure arrives at the door. */
 const REEL_SECONDS = 20;
-/** How long the reader rests on the opening frame before the film plays by itself. */
-const START_AFTER_MS = 2500;
+/** How long the reader rests on the opening frame before the film plays by itself (once greeted). */
+const START_AFTER_MS = 1500;
 /** From the set fading up to the figure turning round to greet the reader. */
-const GREET_LEAD_MS = 900;
+const GREET_LEAD_MS = 400;
 /** The walk in through the door, in seconds, and how far into it the film sets off for the showroom. */
 const ENTER_SECONDS = 4.4;
 const LEAVE_AT = 0.72;
 /** How long after the reader lets go, mid-film, before it plays on. */
-const RESUME_AFTER_MS = 6000;
+const RESUME_AFTER_MS = 4000;
 /** The frame shown, still, when motion is reduced: the establishing shot. */
 const STILL = 0;
 
@@ -315,7 +315,8 @@ export function Film() {
       playWhenReady.current = false;
       walk();
     } else if (!greetFrom.current && scrollYProgress.get() < 0.02) {
-      arm(GREET_LEAD_MS + GREET.end * 1000 + 250, true);
+      // Set off as the figure turns back to the house: the turn flows into its first steps.
+      arm(GREET_LEAD_MS + GREET.back[0] * 1000, true);
     } else {
       arm(START_AFTER_MS);
     }

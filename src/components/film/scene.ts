@@ -474,7 +474,7 @@ function gesture(rig: Rig, t: number, k: number) {
   const RAISE = 1.95;
   const sway = Math.sin((t - GREET.wave[0]) * Math.PI * 2 * 1.7) * 0.38;
   // Beckoning: the arm held out towards the reader, the forearm curling up and back, twice over.
-  const curl = 0.5 - 0.5 * Math.cos((t - GREET.beckon[0] - 0.35) * Math.PI * 2 * 1.4);
+  const curl = 0.5 - 0.5 * Math.cos((t - GREET.beckon[0] - 0.3) * Math.PI * 2 * 1.8);
   shoulder.rotation.x = lerp(lerp(shoulder.rotation.x, 0.3, wave), 0.95, beckon);
   shoulder.rotation.z = lerp(lerp(shoulder.rotation.z, RAISE, wave), 0.3, beckon);
   elbow.rotation.x = lerp(lerp(elbow.rotation.x, 0.1, wave), 0.45 + 0.95 * curl, beckon);
@@ -902,6 +902,11 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
 
   const enterPos = new THREE.Vector3();
   const enterAt = new THREE.Vector3();
+  // The steps on the spot while the figure turns, as a phase added to its stride. Built up frame
+  // by frame rather than read off the greeting's clock, so it holds still once the greeting gives
+  // way and the stride runs on unbroken, even when the figure is already walking by then.
+  let stepPhase = 0;
+  let lastGreet = 0;
 
   const frame = (p: number, entry: number, time: number, greet: number) => {
     // Where the figure is and how it is moving.
@@ -921,7 +926,10 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
     // A few small steps on the spot while it turns.
     const stepping = k && 0.22 * k * (within(GREET.turn, greet, 0.15) + within(GREET.back, greet, 0.15));
 
-    const phase = sample(phaseTable, p) + (on / STRIDE) * Math.PI * 2 + (k ? greet * Math.PI * 3.2 : 0);
+    if (greet <= 0) stepPhase = 0;
+    else stepPhase += Math.min(0.1, Math.max(0, greet - lastGreet)) * Math.PI * 3.2 * k;
+    lastGreet = greet;
+    const phase = sample(phaseTable, p) + (on / STRIDE) * Math.PI * 2 + stepPhase;
     const w = Math.max(pace(p), ease(0.15, 0.34, entry) * (1 - ease(0.88, 1, entry)), stepping);
     rig.root.position.z = mz;
     rig.root.position.y = PLINTH_H * ease(PLINTH_Z + 1.25, PLINTH_Z - 0.1, mz);

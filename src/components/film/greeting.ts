@@ -9,22 +9,23 @@
 
 export type Span = readonly [number, number];
 
+// Brisk, so the reader is not kept waiting: the film sets off as the figure turns back.
 export const GREET = {
   /** Turning round to face the reader. */
-  turn: [0, 0.8],
+  turn: [0, 0.55],
   /** The right hand up, waving. */
-  wave: [0.55, 2.75],
+  wave: [0.35, 1.75],
   /** The same hand held out, curling the reader on. */
-  beckon: [2.55, 4.35],
+  beckon: [1.6, 2.9],
   /** Turning back to the house. */
-  back: [4.1, 4.9],
-  end: 4.9,
+  back: [2.7, 3.3],
+  end: 3.3,
 } as const;
 
 /** When each line is said, beside the figure's head. */
 export const SAY = {
-  welcome: [0.75, 2.7],
-  come: [2.8, 4.3],
+  welcome: [0.45, 1.7],
+  come: [1.8, 2.9],
 } as const satisfies Record<string, Span>;
 
 export const within = (t: number, [a, b]: Span) => t >= a && t < b;
