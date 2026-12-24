@@ -21,7 +21,7 @@ import type { CategorySlug, ColorOption, Silhouette } from "@/lib/types";
 import { Price } from "@/components/product/price";
 import { cart } from "@/components/cart/cart-store";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import { letGo } from "@/components/film/passage";
+import { holding, letGo } from "@/components/film/passage";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 /** Seconds each look takes to pass the front while the ring drifts on its own. */
@@ -62,12 +62,33 @@ export function Showroom({
   const slots = useRef<Record<string, HTMLDivElement | null>>({});
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Arriving through the film's door: once this room has painted, let the film's last frame go.
+  // Arriving through the film's door: let the film's last frame go once this room's figures are
+  // decoded and painted, so the dissolve opens on a finished room, not on pictures still coming in
+  // (decoding them is heavy, and would stall the first frames of the fade). Never wait long.
   useEffect(() => {
-    let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => letGo());
-    });
-    return () => cancelAnimationFrame(raf);
+    if (!holding()) {
+      letGo();
+      return;
+    }
+    let raf = 0;
+    let cap = 0;
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(cap);
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => letGo());
+      });
+    };
+    cap = window.setTimeout(go, 900);
+    const figures = document.querySelectorAll<HTMLImageElement>("#showroom img[data-figure]");
+    Promise.allSettled([...figures].map((img) => img.decode())).then(go);
+    return () => {
+      done = true;
+      clearTimeout(cap);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   const room = useMemo(() => looks.filter((l) => l.category === category), [looks, category]);
@@ -594,6 +615,7 @@ function RingLook({
             fetchPriority={index === 0 ? "high" : "auto"}
             className="photo object-contain"
             draggable={false}
+            data-figure
           />
         </div>
       </button>

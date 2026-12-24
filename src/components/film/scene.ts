@@ -49,8 +49,9 @@ const ease = (a: number, b: number, x: number) => {
 
 /* ──────────────────────────── the plan ──────────────────────────── */
 
-const DOOR_Z = -35; // the front face of the house
-const STOP_Z = -31.6; // where the figure comes to rest, at the foot of the entrance steps
+// A short causeway, so the walk to the door is brisk: about eighteen metres.
+const DOOR_Z = -22; // the front face of the house
+const STOP_Z = DOOR_Z + 3.4; // where the figure comes to rest, at the foot of the entrance steps
 const ENTER_WALK = 7; // how far the figure walks on, through the door, once the reader enters
 const DOOR_OPEN = 1.5; // how far the door swings in on its hinges, in radians (about 86°)
 const LATCH = 0.05; // the first small give of the door as the latch releases, in radians
@@ -61,7 +62,7 @@ const PLINTH_H = 0.45;
 // The name on the roof. sign-font.json holds only these glyphs: regenerate it to change the words.
 const SIGN_TEXT = "Ethio Classic";
 const SIGN_X = 3; // centre of the sign along the roof, framed for the opening shot
-const SIGN_X_PORTRAIT = 1.8;
+const SIGN_X_PORTRAIT = 0.9;
 const WALK_TO = 0.8;
 
 /** Pace through the film: 0 standing, 1 full walking pace. */
@@ -526,7 +527,8 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
 
   const scene = new THREE.Scene();
   const fogColor = new THREE.Color("#e3e3e0");
-  scene.fog = new THREE.Fog(fogColor, 22, 110);
+  // The haze starts close enough to soften the house, a short walk away, as much as the far trees.
+  scene.fog = new THREE.Fog(fogColor, 16, 104);
   const sky = skyTexture();
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 260);
@@ -588,7 +590,7 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   scene.add(ground);
   ground.position.y = -0.001;
 
-  const POOL = { x0: -11, x1: 11, z0: -33, z1: 4 };
+  const POOL = { x0: -11, x1: 11, z0: PLINTH_Z, z1: 4 };
   const poolW = POOL.x1 - POOL.x0;
   const poolD = POOL.z1 - POOL.z0;
   const poolCZ = (POOL.z0 + POOL.z1) / 2;
@@ -643,20 +645,21 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   const tree = new THREE.MeshStandardMaterial({ color: "#232422", roughness: 1 });
   const treeGeo = new THREE.CapsuleGeometry(0.75, 5.2, 6, 14);
   const r = rng(29);
-  const trees: [number, number][] = [
-    [-16, -30],
-    [-17.5, -24],
-    [-15.5, -18],
-    [-18, -11],
-    [16.5, -28],
-    [18.5, -21],
-    [16, -14],
-    [19, -6],
-    [-22, -40],
-    [24, -44],
-    [-26, -2],
-    [27, 2],
-  ];
+  // Placed by how far in front of the house's door they stand (negative: beside and behind it).
+  const trees = [
+    [-16, 3.6],
+    [-17.5, 6.9],
+    [-15.5, 10.7],
+    [-18, 15.1],
+    [16.5, 4.4],
+    [18.5, 8.8],
+    [16, 13.2],
+    [19, 18.3],
+    [-22, -5],
+    [24, -9],
+    [-26, 20.8],
+    [27, 23.3],
+  ].map(([x, ahead]): [number, number] => [x, DOOR_Z + ahead]);
   for (const [x, z] of trees) {
     const t = new THREE.Mesh(treeGeo, tree);
     const s = 0.8 + r() * 0.5;
@@ -717,7 +720,7 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
   ic.position.set(0, FLOOR + GH - 0.02, pavZ);
   house.add(ic);
   // Two interior partitions read as shadows through the glass, and leave the gallery's floor clear
-  // for the welcome as the camera follows the figure in.
+  // as the camera follows the figure in.
   house.add(box(0.25, GH - 0.4, 4, concreteDark, -4.8, FLOOR + (GH - 0.4) / 2, pavZ - 1));
   house.add(box(0.25, GH - 0.4, 3, concreteDark, 5.2, FLOOR + (GH - 0.4) / 2, pavZ + 1.5));
   // Floor inside, bright so the doorway reads as light.
@@ -874,7 +877,9 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
 
     // Establishing: low and wide, the figure off to one side, the house far behind.
     const s0p = v(-2.9 * k, 1.12, 5.6 * back + 0.5 * (1 - ease(0, WALK_FROM, p)));
-    const s0a = v(1.1 * k, 1.9, -18);
+    // Aimed a touch up, so the house a short walk away stands whole, with its name on the roof (on
+    // a phone a little more, to keep the name clear of the buttons in the top corners).
+    const s0a = v(1.1 * k, portrait ? 3.2 : 2.65, DOOR_Z + 4);
     // Following from behind and to the left.
     const s1p = v(-1.4 * k, 1.45, mz + 5.4 * back);
     const s1a = v(0.4 * k, 1.6, mz - 14);
@@ -958,7 +963,9 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
     camera.lookAt(tmp.at);
     camera.rotateZ(Math.sin(time * 0.29) * 0.0025 * hand);
     const baseFov = aspect < 0.9 ? 48 : 34;
-    camera.fov = baseFov - 3 * ease(0.3, 0.56, p) + 5 * ease(0.6, 0.88, p) + 4 * push;
+    // The establishing shot takes a wider lens to hold the whole house, and closes in as the walk sets off.
+    const wide = (aspect < 0.9 ? 6 : 10) * (1 - ease(WALK_FROM, 0.3, p));
+    camera.fov = baseFov + wide - 3 * ease(0.3, 0.56, p) + 5 * ease(0.6, 0.88, p) + 4 * push;
     camera.updateProjectionMatrix();
 
     // Keep the sun's shadow box centred on what the camera is looking at.
@@ -1009,9 +1016,9 @@ export async function createFilm(canvas: HTMLCanvasElement, { quality }: FilmOpt
     // A phone's narrow frame sees less of the roof: a smaller sign, nearer the middle of it, and
     // standing taller so its foot clears the top of the frame while the reader waits at the door.
     const portrait = aspect < 0.9;
-    sign.scale.setScalar(portrait ? 0.8 : 1);
+    sign.scale.setScalar(portrait ? 0.68 : 1);
     sign.position.x = portrait ? SIGN_X_PORTRAIT : SIGN_X;
-    lift(portrait ? 0.9 : 0.4);
+    lift(portrait ? 1.1 : 0.4);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);

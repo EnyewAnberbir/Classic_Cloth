@@ -26,16 +26,16 @@ const ARRIVED = 0.885;
 /** Where the film, playing by itself, comes to rest: just past the door's invitation. */
 const DOOR = 0.9;
 /** Seconds the whole approach takes when the film plays by itself. */
-const WALK_SECONDS = 14;
+const WALK_SECONDS = 8;
 /** The length of the reel on the corner counter, reached as the figure arrives at the door. */
 const REEL_SECONDS = 20;
 /** How long the reader rests on the opening frame before the film plays by itself. */
 const START_AFTER_MS = 2500;
 /** From the set fading up to the figure turning round to greet the reader. */
 const GREET_LEAD_MS = 900;
-/** Through the door: how far into the entry the welcome is written, and how long it is held. */
-const WELCOME_AT = 0.64;
-const WELCOME_HOLD_MS = 1300;
+/** The walk in through the door, in seconds, and how far into it the film sets off for the showroom. */
+const ENTER_SECONDS = 4.4;
+const LEAVE_AT = 0.72;
 /** How long after the reader lets go, mid-film, before it plays on. */
 const RESUME_AFTER_MS = 6000;
 /** The frame shown, still, when motion is reduced: the establishing shot. */
@@ -83,17 +83,10 @@ export function Film() {
   const lineRef = useRef<Line>(null);
   const headAt = useRef<{ x: number; y: number } | null>(null);
   const lineEl = useRef<HTMLDivElement | null>(null);
-  // Through the door, the welcome, held over the hand-off with the last frame.
-  const [welcome, setWelcome] = useState(false);
-  const welcomeEl = useRef<HTMLDivElement | null>(null);
 
   useMotionValueEvent(shown, "change", (p) => {
     const a = p > ARRIVED;
     setArrived((was) => (was === a ? was : a));
-  });
-  useMotionValueEvent(entry, "change", (e) => {
-    const w = e >= WELCOME_AT;
-    setWelcome((was) => (was === w ? was : w));
   });
 
   // Ready the showroom while the figure is still walking up to the door.
@@ -143,7 +136,8 @@ export function Film() {
 
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
-      if (!film || !visible) return;
+      // Hidden, or handed over: once its frame is held for the showroom, the set draws no more.
+      if (!film || !visible || holding()) return;
       const still = reduceRef.current;
       const target = still ? STILL : scrollYProgress.get();
       // Frame-rate independent easing towards the scroll position.
@@ -343,6 +337,9 @@ export function Film() {
   // Never leave the page locked if we unmount mid-transition.
   useEffect(() => () => lockScroll(false), []);
 
+  // Stops listening for the moment to set off for the showroom (see enter).
+  const stopLeaving = useRef<(() => void) | null>(null);
+
   /*
    * With cacheComponents, Next keeps this page alive but hidden while the reader is in the
    * showroom, and brings it back, state and all, if they return. Its effects are torn down on the
@@ -352,9 +349,10 @@ export function Film() {
   useEffect(
     () => () => {
       enteringRef.current = false;
+      stopLeaving.current?.();
+      stopLeaving.current = null;
       entry.set(0);
       setEntering(false);
-      setWelcome(false);
       setMode("loading");
       // The greeting plays again for a reader who comes back to the top of the film.
       greetFrom.current = 0;
@@ -365,7 +363,7 @@ export function Film() {
     [entry],
   );
 
-  const enter = async () => {
+  const enter = () => {
     // A ref, not the state: the Enter key and a click can land in the same tick.
     if (enteringRef.current) return;
     enteringRef.current = true;
@@ -374,17 +372,21 @@ export function Film() {
     router.prefetch("/showroom");
     lockScroll(true);
     // Linear: the scene eases each part itself (the latch, the swing, the walk, the camera).
-    // Past the threshold the welcome is written over the gallery (see WELCOME_AT)...
-    await animate(entry, 1, { duration: 4.4, ease: "linear" });
-    // ...and held a moment, to be read.
-    await new Promise((resolve) => setTimeout(resolve, WELCOME_HOLD_MS));
-    // Inside: hold this last frame, the welcome with it, over the page change, and the showroom
-    // fades them away once it is on screen. No blank page in between, however long it takes.
-    const last = engine.current?.snapshot();
-    if (last) holdFrame(withLens(last), welcomeEl.current);
-    passage.active = true;
-    lockScroll(false);
-    router.push("/showroom");
+    animate(entry, 1, { duration: ENTER_SECONDS, ease: "linear" });
+    // Once the camera is through the doorway, hold the frame over the window and set off for the
+    // showroom. The held frame carries the camera's move on as a slow push in, run by the browser's
+    // compositor, so it stays smooth while the showroom is built; the showroom then dissolves it.
+    stopLeaving.current = entry.on("change", (e) => {
+      if (e < LEAVE_AT) return;
+      stopLeaving.current?.();
+      stopLeaving.current = null;
+      const frame = engine.current?.snapshot();
+      if (frame) holdFrame(withLens(frame));
+      passage.active = true;
+      lockScroll(false);
+      // Set off once the held frame is on screen and moving, so building the showroom cannot stall it.
+      requestAnimationFrame(() => setTimeout(() => router.push("/showroom"), 0));
+    });
   };
 
   /** Lets keyboard and impatient readers straight to the door. */
@@ -422,7 +424,7 @@ export function Film() {
     <section
       ref={section}
       aria-label="The Approach, a short film"
-      className={`relative bg-[#e6e6e3] ${still ? "h-svh min-h-[600px]" : "h-[300vh] md:h-[360vh]"}`}
+      className={`relative bg-[#e6e6e3] ${still ? "h-svh min-h-[600px]" : "h-[220vh] md:h-[260vh]"}`}
     >
       <div className="sticky top-0 h-svh min-h-[600px] overflow-hidden">
         <canvas
@@ -500,9 +502,6 @@ export function Film() {
             />
           </>
         )}
-
-        {/* Through the door, the welcome, before the showroom. */}
-        {welcome && !still && <Welcome attach={(el) => (welcomeEl.current = el)} />}
 
         {/* The invitation, laid on the door itself once the figure has reached it. */}
         <AnimatePresence>
@@ -739,47 +738,6 @@ function Saying({ line, attach }: { line: Line; attach: (el: HTMLDivElement | nu
           </AnimatePresence>
         </div>
       </div>
-    </div>
-  );
-}
-
-/**
- * Through the door: the welcome, written over the gallery as the camera follows the figure in,
- * and held over the page change into the showroom (passage.ts copies it there).
- */
-function Welcome({ attach }: { attach: (el: HTMLDivElement | null) => void }) {
-  const { brand } = useSettings();
-  return (
-    <div
-      ref={attach}
-      className="pointer-events-none absolute inset-x-0 top-[8%] z-30 flex flex-col items-center px-5 text-center"
-    >
-      <motion.p
-        className="eyebrow text-ink/70"
-        initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 1.1, delay: 0.1, ease: EASE }}
-      >
-        {brand.name}
-      </motion.p>
-      <h2 className="mt-4 overflow-hidden pb-[0.1em] font-serif text-[clamp(3.2rem,min(10vw,14svh),8rem)] leading-[0.92]">
-        {/* The word rises into place and draws its letters in as it settles. */}
-        <motion.span
-          className="block"
-          initial={{ y: "105%", letterSpacing: "0.14em" }}
-          animate={{ y: "0%", letterSpacing: "-0.02em" }}
-          transition={{ duration: 1.5, delay: 0.2, ease: EASE }}
-        >
-          Welcome
-        </motion.span>
-      </h2>
-      <motion.span
-        aria-hidden
-        className="mt-4 block h-px w-24 origin-center bg-ink/40 md:w-32"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 1.2, delay: 0.7, ease: EASE }}
-      />
     </div>
   );
 }
